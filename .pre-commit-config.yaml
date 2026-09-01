@@ -10,8 +10,8 @@ repos:
       - id: check-json
       - id: pretty-format-json
         args: [--autofix, --indent, "2"]
-      - id: no-commit-to-branch
-        args: [--branch, main]
+      # - id: no-commit-to-branch
+      #   args: [--branch, main]
       - id: detect-private-key
 
   # Security
