@@ -220,15 +220,9 @@ pub mod wordsearch {
             let mut words_by_length: Vec<&str> = words.iter().map(String::as_str).collect();
             words_by_length.sort_unstable_by_key(|w| Reverse(w.chars().count()));
 
-            // todo - randomise start locations & directions for each word.
-            // Create a vector of orderings, where each word hsa it's own
-            // ordering. Each word's ordering contains all combinations of start
-            // placement & direction, and these are separately randomised for
-            // each word.
-            //
-            // In future, we want to try to favour placing words with higher
-            // probability of crossing other words
+            // todo - make directions a config parameter (function argument here)
             let directions = vec![Direction::Right, Direction::Down, Direction::RightDown];
+            // todo - favour placing words crossing other words
             let word_placements =
                 shuffled_word_placements(words.len(), grid.squares.len(), directions);
 
