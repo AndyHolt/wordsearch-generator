@@ -21,6 +21,9 @@ fn main() {
 pub mod wordsearch {
     use core::fmt;
     use itertools::Itertools;
+    use rand::SeedableRng;
+    use rand::rngs::StdRng;
+    use rand::seq::SliceRandom;
     use std::cmp::{Reverse, max};
     use std::fmt::Write;
 
@@ -144,12 +147,7 @@ pub mod wordsearch {
             }
         }
 
-        pub fn place_word(
-            &mut self,
-            word: &str,
-            start: usize,
-            direction: Direction,
-        ) -> Result<(), AddWordError> {
+        pub fn place_word(&mut self, word: &str, placement: Placement) -> Result<(), AddWordError> {
             println!("attempting to place word {}", word);
 
             if word.len() > max(self.width, self.height) {
@@ -158,7 +156,7 @@ pub mod wordsearch {
             }
 
             let mark = self.get_mark();
-            let mut square_idx = start;
+            let mut square_idx = placement.start;
 
             let mut word_iter = word.chars().peekable();
             while let Some(c) = word_iter.next() {
@@ -182,7 +180,7 @@ pub mod wordsearch {
                 if word_iter.peek().is_none() {
                     break;
                 } else {
-                    let next_square_idx_result = self.next_square(square_idx, direction);
+                    let next_square_idx_result = self.next_square(square_idx, placement.direction);
                     let Ok(next_square_idx) = next_square_idx_result else {
                         println!("Next square is overflow");
                         self.unwind_trail(mark);
@@ -230,6 +228,9 @@ pub mod wordsearch {
             //
             // In future, we want to try to favour placing words with higher
             // probability of crossing other words
+            let directions = vec![Direction::Right, Direction::Down, Direction::RightDown];
+            let word_placements =
+                shuffled_word_placements(words.len(), grid.squares.len(), directions);
 
             let mut word_idx = 0;
             let mut grid_start_idx = 0;
@@ -251,8 +252,7 @@ pub mod wordsearch {
                 'placement: loop {
                     let Ok(_) = grid.place_word(
                         words_by_length[word_idx],
-                        grid_start_idx,
-                        Direction::Right,
+                        word_placements[word_idx][grid_start_idx],
                     ) else {
                         println!("Word placement failed");
 
@@ -309,6 +309,33 @@ pub mod wordsearch {
             write!(f, "\n\n{}", self.words.iter().format("\n"))?;
             Ok(())
         }
+    }
+
+    #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+    pub struct Placement {
+        start: usize,
+        direction: Direction,
+    }
+
+    fn shuffled_word_placements(
+        n_words: usize,
+        n_squares: usize,
+        directions: Vec<Direction>,
+    ) -> Vec<Vec<Placement>> {
+        let all_placements: Vec<Placement> = (0..n_squares)
+            .cartesian_product(directions.iter().copied())
+            .map(|(start, direction)| Placement { start, direction })
+            .collect();
+
+        let mut rng = StdRng::seed_from_u64(42);
+        // Create n_words independently shuffled placements
+        (0..n_words)
+            .map(|_| {
+                let mut p = all_placements.clone();
+                p.shuffle(&mut rng);
+                p
+            })
+            .collect()
     }
 
     #[cfg(test)]
