@@ -68,13 +68,13 @@ pub mod wordsearch {
             use Direction::*;
             match self {
                 Right => (1, 0),
-                Down => (0, -1),
-                Up => (0, 1),
+                Down => (0, 1),
+                Up => (0, -1),
                 Left => (-1, 0),
-                RightDown => (1, -1),
-                RightUp => (1, 1),
-                LeftDown => (-1, -1),
-                LeftUp => (-1, 1),
+                RightDown => (1, 1),
+                RightUp => (1, -1),
+                LeftDown => (-1, 1),
+                LeftUp => (-1, -1),
             }
         }
 
