@@ -4,8 +4,8 @@ fn main() {
     println!("Welcome to wordsearch\n");
 
     let my_words = vec![
-        "hello".to_string(),
-        "thisislong".to_string(),
+        "Hello".to_string(),
+        "ThisislOng".to_string(),
         "world".to_string(),
         "foo".to_string(),
         "bar".to_string(),
@@ -223,8 +223,12 @@ pub mod wordsearch {
         pub fn new(words: Vec<String>, width: usize, height: usize) -> Self {
             let mut grid = Grid::new(width, height);
 
+            // Normalise words for use in grid. But keep exact input for word list
+            let normalised_words: Vec<String> = words.iter().map(|w| normalise_word(w)).collect();
+
             // sort words by length
-            let mut words_by_length: Vec<&str> = words.iter().map(String::as_str).collect();
+            let mut words_by_length: Vec<&str> =
+                normalised_words.iter().map(String::as_str).collect();
             words_by_length.sort_unstable_by_key(|w| Reverse(w.chars().count()));
 
             // todo - make directions a config parameter (function argument here)
@@ -310,6 +314,13 @@ pub mod wordsearch {
             write!(f, "\n\n{}", self.words.iter().format("\n"))?;
             Ok(())
         }
+    }
+
+    fn normalise_word(word: &str) -> String {
+        word.chars()
+            .filter(|c| c.is_alphabetic())
+            .flat_map(|c| c.to_lowercase())
+            .collect()
     }
 
     #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -551,6 +562,18 @@ pub mod wordsearch {
                 Err(AddWordError::LetterCrash),
             );
             assert_eq!(grid.squares, prev);
+        }
+
+        #[test]
+        fn words_normalise() {
+            assert_eq!(normalise_word("word"), "word");
+            assert_eq!(normalise_word("Word"), "word");
+            assert_eq!(normalise_word("WORD"), "word");
+
+            assert_eq!(normalise_word("word1"), "word");
+            assert_eq!(normalise_word(" word "), "word");
+            assert_eq!(normalise_word("wo rd"), "word");
+            assert_eq!(normalise_word("w'o-r*d"), "word");
         }
     }
 }
