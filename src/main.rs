@@ -23,7 +23,7 @@ pub mod wordsearch {
     use itertools::Itertools;
     use rand::SeedableRng;
     use rand::rngs::StdRng;
-    use rand::seq::SliceRandom;
+    use rand::seq::{IndexedRandom, SliceRandom};
     use std::cmp::{Reverse, max};
     use std::fmt::Write;
     use strum::EnumIter;
@@ -32,7 +32,7 @@ pub mod wordsearch {
     enum SquareContent {
         Empty,
         Word(char),
-        // Filler(char),
+        Filler(char),
     }
 
     impl fmt::Display for SquareContent {
@@ -40,7 +40,7 @@ pub mod wordsearch {
             f.write_char(match self {
                 SquareContent::Empty => '.',
                 SquareContent::Word(ch) => *ch,
-                // SquareContent::Filler(ch) => *ch,
+                SquareContent::Filler(ch) => *ch,
             })
         }
     }
@@ -200,6 +200,14 @@ pub mod wordsearch {
             println!("Successfully placed word");
             Ok(())
         }
+
+        pub fn fill_empty(&mut self) {
+            for s in self.squares.iter_mut() {
+                if matches!(s, SquareContent::Empty) {
+                    *s = SquareContent::Filler(random_letter());
+                }
+            }
+        }
     }
 
     impl fmt::Display for Grid {
@@ -303,6 +311,7 @@ pub mod wordsearch {
             // level 3: sample based on word list frequencies, and english letter frequencies
             // level 4: place bigrams, not just single letters
             // (maybe allow custom behaviour for different difficulty levels?)
+            grid.fill_empty();
 
             Self { grid, words }
         }
@@ -348,6 +357,12 @@ pub mod wordsearch {
                 p
             })
             .collect()
+    }
+
+    const LETTERS: &[u8] = b"abcdefghijklmnopqrstuvwxyz";
+
+    fn random_letter() -> char {
+        *LETTERS.choose(&mut rand::rng()).unwrap() as char
     }
 
     #[cfg(test)]
