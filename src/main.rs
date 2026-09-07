@@ -26,6 +26,7 @@ pub mod wordsearch {
     use rand::seq::SliceRandom;
     use std::cmp::{Reverse, max};
     use std::fmt::Write;
+    use strum::EnumIter;
 
     #[derive(Clone, PartialEq, Eq, Debug)]
     enum SquareContent {
@@ -46,12 +47,13 @@ pub mod wordsearch {
 
     #[derive(PartialEq, Eq, Debug)]
     pub enum AddWordError {
+        InvalidStartPosition,
         TooLong,
         Overflow,
         LetterCrash,
     }
 
-    #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+    #[derive(Clone, Copy, PartialEq, Eq, Debug, EnumIter)]
     pub enum Direction {
         Right,
         Down,
@@ -106,6 +108,11 @@ pub mod wordsearch {
         }
 
         fn next_square(&self, start: usize, direction: Direction) -> Result<usize, AddWordError> {
+            // validate start position
+            if start >= self.squares.len() {
+                return Err(AddWordError::InvalidStartPosition);
+            }
+
             // If top row and moving up, error
             if start < self.width && direction.has_positive_component(Direction::Up) {
                 return Err(AddWordError::Overflow);
@@ -335,6 +342,59 @@ pub mod wordsearch {
     #[cfg(test)]
     mod tests {
         use super::*;
+        use strum::IntoEnumIterator;
+
+        #[test]
+        fn direction_components_valid() {
+            let cases = [
+                // Non-exhaustive, but should be enough to catch major issues
+
+                // Cardinal directions have positive components with self
+                (Direction::Up, Direction::Up, true),
+                (Direction::Down, Direction::Down, true),
+                (Direction::Left, Direction::Left, true),
+                (Direction::Right, Direction::Right, true),
+                // Cardinal directions don't have *positive* component with opposite
+                (Direction::Up, Direction::Down, false),
+                (Direction::Down, Direction::Up, false),
+                (Direction::Left, Direction::Right, false),
+                (Direction::Right, Direction::Left, false),
+                // Orthogonals are false
+                (Direction::Up, Direction::Left, false),
+                (Direction::Up, Direction::Right, false),
+                (Direction::Down, Direction::Left, false),
+                (Direction::Down, Direction::Right, false),
+                (Direction::Left, Direction::Up, false),
+                (Direction::Left, Direction::Down, false),
+                (Direction::Right, Direction::Up, false),
+                (Direction::Right, Direction::Down, false),
+                // Each composite direction has expected cardinals
+                (Direction::LeftUp, Direction::Up, true),
+                (Direction::LeftUp, Direction::Down, false),
+                (Direction::LeftUp, Direction::Left, true),
+                (Direction::LeftUp, Direction::Right, false),
+                (Direction::RightUp, Direction::Up, true),
+                (Direction::RightUp, Direction::Down, false),
+                (Direction::RightUp, Direction::Left, false),
+                (Direction::RightUp, Direction::Right, true),
+                (Direction::LeftDown, Direction::Up, false),
+                (Direction::LeftDown, Direction::Down, true),
+                (Direction::LeftDown, Direction::Left, true),
+                (Direction::LeftDown, Direction::Right, false),
+                (Direction::RightDown, Direction::Up, false),
+                (Direction::RightDown, Direction::Down, true),
+                (Direction::RightDown, Direction::Left, false),
+                (Direction::RightDown, Direction::Right, true),
+            ];
+
+            for (dir1, dir2, expected) in cases {
+                assert_eq!(
+                    dir1.has_positive_component(dir2),
+                    expected,
+                    "case: {dir1:?}, {dir2:?} expects {expected}"
+                );
+            }
+        }
 
         #[test]
         fn creates_grid() {
@@ -342,6 +402,155 @@ pub mod wordsearch {
             assert_eq!(grid.width, 4);
             assert_eq!(grid.height, 5);
             assert_eq!(grid.squares.len(), 20);
+        }
+
+        #[test]
+        fn gets_next_square() {
+            let grid = Grid::new(3, 3);
+
+            for direction in Direction::iter() {
+                let expected = match direction {
+                    Direction::LeftUp => 0,
+                    Direction::Up => 1,
+                    Direction::RightUp => 2,
+                    Direction::Left => 3,
+                    // N.B. 4 is starting square, no direction resolves to it
+                    Direction::Right => 5,
+                    Direction::LeftDown => 6,
+                    Direction::Down => 7,
+                    Direction::RightDown => 8,
+                };
+                assert_eq!(grid.next_square(4, direction), Ok(expected));
+            }
+        }
+
+        #[test]
+        fn next_square_errors_when_overflow() {
+            let grid = Grid::new(3, 3);
+
+            // top row and moving up
+            assert_eq!(
+                grid.next_square(1, Direction::Up),
+                Err(AddWordError::Overflow)
+            );
+            // last row and moving down
+            assert_eq!(
+                grid.next_square(7, Direction::Down),
+                Err(AddWordError::Overflow)
+            );
+            // first column and moving left
+            assert_eq!(
+                grid.next_square(3, Direction::Left),
+                Err(AddWordError::Overflow)
+            );
+            // last column and moving right
+            assert_eq!(
+                grid.next_square(5, Direction::Right),
+                Err(AddWordError::Overflow)
+            );
+        }
+
+        #[test]
+        fn next_square_invalid_start_square() {
+            let grid = Grid::new(3, 3);
+            assert_eq!(
+                grid.next_square(9, Direction::Right),
+                Err(AddWordError::InvalidStartPosition)
+            );
+        }
+
+        #[test]
+        fn place_word_errors_for_too_long_word() {
+            let mut grid = Grid::new(3, 3);
+
+            assert_eq!(
+                grid.place_word(
+                    "long",
+                    Placement {
+                        start: 0,
+                        direction: Direction::Right
+                    }
+                ),
+                Err(AddWordError::TooLong),
+            );
+        }
+
+        #[test]
+        fn simple_word_placement() {
+            let mut grid = Grid::new(4, 2);
+            assert_eq!(
+                grid.place_word(
+                    "word",
+                    Placement {
+                        start: 0,
+                        direction: Direction::Right
+                    }
+                ),
+                Ok(()),
+            )
+        }
+
+        #[test]
+        fn word_placement_overflow() {
+            let mut grid = Grid::new(4, 2);
+            let prev = grid.squares.clone();
+            assert_eq!(
+                grid.place_word(
+                    "word",
+                    Placement {
+                        start: 2,
+                        direction: Direction::Right
+                    }
+                ),
+                Err(AddWordError::Overflow),
+            );
+            assert_eq!(grid.squares, prev);
+        }
+
+        #[test]
+        fn word_placement_with_crossing() {
+            let mut grid = Grid::new(4, 4);
+            let _ = grid.place_word(
+                "word",
+                Placement {
+                    start: 4,
+                    direction: Direction::Right,
+                },
+            );
+            assert_eq!(
+                grid.place_word(
+                    "grid",
+                    Placement {
+                        start: 2,
+                        direction: Direction::Down
+                    }
+                ),
+                Ok(()),
+            );
+        }
+
+        #[test]
+        fn word_placement_with_crash() {
+            let mut grid = Grid::new(4, 4);
+            let _ = grid.place_word(
+                "word",
+                Placement {
+                    start: 4,
+                    direction: Direction::Right,
+                },
+            );
+            let prev = grid.squares.clone();
+            assert_eq!(
+                grid.place_word(
+                    "grid",
+                    Placement {
+                        start: 1,
+                        direction: Direction::Down
+                    }
+                ),
+                Err(AddWordError::LetterCrash),
+            );
+            assert_eq!(grid.squares, prev);
         }
     }
 }
