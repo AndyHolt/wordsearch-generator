@@ -1,9 +1,8 @@
-[package]
-name = "wordsearch"
+[workspace]
+resolver = "3"
+members = ["crates/cli","crates/core", "crates/wasm"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
-
-[dependencies]
-itertools = "0.15.0"
-rand = "0.10.2"
-strum = { version = "0.28.0", features = ["derive"] }
+license = "MIT"

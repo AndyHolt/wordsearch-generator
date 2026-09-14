@@ -1,6 +1,6 @@
 use wordsearch::Wordsearch;
 
-fn main() {
+pub fn run() {
     println!("Welcome to wordsearch\n");
 
     let my_words = vec![

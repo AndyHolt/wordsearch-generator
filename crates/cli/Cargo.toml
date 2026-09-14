@@ -1,0 +1,13 @@
+[package]
+name = "wordsearch-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+  name = "wordsearch"
+  path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0.104"
+clap = { version = "4.6.7", features = ["derive"] }
+wordsearch-core = { version = "0.1.0", path = "../core" }
