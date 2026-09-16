@@ -6,6 +6,8 @@ use wordsearch_core::run;
 struct Cli {}
 
 fn main() {
+    env_logger::init();
+
     // let cli = Cli::parse();
 
     run()

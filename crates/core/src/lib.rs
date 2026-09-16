@@ -7,8 +7,6 @@ pub(crate) mod words;
 pub mod wordsearch;
 
 pub fn run() {
-    println!("Welcome to wordsearch\n");
-
     let my_words = vec![
         "Hello".to_string(),
         "ThisislOng".to_string(),

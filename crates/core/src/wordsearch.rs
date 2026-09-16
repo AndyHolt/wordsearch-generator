@@ -1,5 +1,6 @@
 use core::fmt;
 use itertools::Itertools;
+use log::{debug, trace};
 use std::cmp::Reverse;
 
 use crate::grid::{Direction, Grid, Mark};
@@ -32,24 +33,21 @@ impl Wordsearch {
         let mut mark_stack: Vec<Mark> = vec![];
         let mut word_placement_stack: Vec<usize> = vec![];
 
-        // while word_idx < words.len() {
-        println!("starting words loop");
         'words: loop {
-            println!("Start of words loop.");
-            println!("word index: {}", word_idx);
-            println!("grid start index: {}", grid_start_idx);
-            println!("mark stack: {:?}", mark_stack);
-            println!("word placement stack: {:?}", word_placement_stack);
+            trace!("Start of words loop.");
+            trace!("word index: {}", word_idx);
+            trace!("grid start index: {}", grid_start_idx);
+            trace!("mark stack: {:?}", mark_stack);
+            trace!("word placement stack: {:?}", word_placement_stack);
 
             mark_stack.push(grid.get_mark());
 
-            // while grid_start_idx < grid.squares.len() {
             'placement: loop {
                 let Ok(_) = grid.place_word(
                     words_by_length[word_idx],
                     word_placements[word_idx][grid_start_idx],
                 ) else {
-                    println!("Word placement failed");
+                    debug!("Word placement failed");
 
                     // Word placement failed
                     // If more placements to try, try next one
@@ -71,13 +69,13 @@ impl Wordsearch {
                 };
                 // Word successfully placed, move onto next word
                 // capture current word's placement, so we can resume from next place if backtracking required
-                println!("Successfully placed word");
+                debug!("Successfully placed word");
                 word_placement_stack.push(grid_start_idx);
                 word_idx += 1;
                 grid_start_idx = 0;
                 break 'placement;
             }
-            println!(
+            trace!(
                 "Reached end of words loop, with word_idx: {}, words.len: {}",
                 word_idx,
                 words.len()

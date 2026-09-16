@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 itertools = "0.15.0"
+log = "0.4.34"
 rand = "0.10.2"
 strum = { version = "0.28.0", features = ["derive"] }
 

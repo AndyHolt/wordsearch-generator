@@ -2,6 +2,7 @@ use crate::filler::random_letter;
 use crate::placements::Placement;
 use core::fmt;
 use itertools::Itertools;
+use log::debug;
 use std::cmp::max;
 use std::fmt::Write;
 use strum::EnumIter;
@@ -137,10 +138,10 @@ impl Grid {
         word: &str,
         placement: Placement,
     ) -> Result<(), AddWordError> {
-        println!("attempting to place word {}", word);
+        debug!("attempting to place word {}", word);
 
         if word.len() > max(self.width, self.height) {
-            println!("Word too long for grid");
+            debug!("Word too long for grid");
             return Err(AddWordError::TooLong);
         }
 
@@ -149,17 +150,17 @@ impl Grid {
 
         let mut word_iter = word.chars().peekable();
         while let Some(c) = word_iter.next() {
-            println!("Considering character {} in square {}", c, square_idx);
+            debug!("Considering character {} in square {}", c, square_idx);
             if self.squares[square_idx] != SquareContent::Empty
                 && self.squares[square_idx] != SquareContent::Word(c)
             {
-                println!("Hit non-empty, non-matching square");
+                debug!("Hit non-empty, non-matching square");
                 self.unwind_trail(mark);
                 return Err(AddWordError::LetterCrash);
             }
 
             if self.squares[square_idx] != SquareContent::Word(c) {
-                println!("empty square: setting to char {}", c);
+                debug!("empty square: setting to char {}", c);
                 self.trail.push(square_idx);
                 self.squares[square_idx] = SquareContent::Word(c);
             }
@@ -171,7 +172,7 @@ impl Grid {
             } else {
                 let next_square_idx_result = self.next_square(square_idx, placement.direction());
                 let Ok(next_square_idx) = next_square_idx_result else {
-                    println!("Next square is overflow");
+                    debug!("Next square is overflow");
                     self.unwind_trail(mark);
                     return Err(AddWordError::Overflow);
                 };
@@ -179,7 +180,7 @@ impl Grid {
             }
         }
 
-        println!("Successfully placed word");
+        debug!("Successfully placed word: {}", word);
         Ok(())
     }
 
