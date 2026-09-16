@@ -6,3 +6,6 @@ members = ["crates/cli","crates/core", "crates/wasm"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+
+[workspace.lints.rust]
+unreachable_pub = "warn"

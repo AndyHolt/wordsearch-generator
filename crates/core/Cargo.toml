@@ -7,3 +7,6 @@ edition = "2024"
 itertools = "0.15.0"
 rand = "0.10.2"
 strum = { version = "0.28.0", features = ["derive"] }
+
+[lints]
+workspace = true
