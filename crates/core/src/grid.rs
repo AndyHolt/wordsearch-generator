@@ -33,7 +33,7 @@ impl fmt::Display for SquareContent {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, EnumIter)]
-pub(crate) enum Direction {
+pub enum Direction {
     Right,
     Down,
     Up,

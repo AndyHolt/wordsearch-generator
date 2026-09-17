@@ -1,5 +1,5 @@
 use clap::Parser;
-use wordsearch_core::Wordsearch;
+use wordsearch_core::{Direction, Wordsearch};
 
 #[derive(Parser)]
 #[command(version, about)]
@@ -21,7 +21,9 @@ fn main() {
         "x".to_string(),
     ];
 
-    let wordsearch = Wordsearch::new(my_words, 10, 10);
+    let directions = vec![Direction::Right, Direction::Down, Direction::RightDown];
+
+    let wordsearch = Wordsearch::new(my_words, directions, 10, 10);
 
     print!("{}", wordsearch);
 }

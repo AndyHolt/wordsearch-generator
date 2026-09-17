@@ -13,7 +13,12 @@ pub struct Wordsearch {
 }
 
 impl Wordsearch {
-    pub fn new(words: Vec<String>, width: usize, height: usize) -> Self {
+    pub fn new(
+        words: Vec<String>,
+        directions: Vec<Direction>,
+        width: usize,
+        height: usize,
+    ) -> Self {
         let mut grid = Grid::new(width, height);
 
         // Normalise words for use in grid. But keep exact input for word list
@@ -23,8 +28,6 @@ impl Wordsearch {
         let mut words_by_length: Vec<&str> = normalised_words.iter().map(String::as_str).collect();
         words_by_length.sort_unstable_by_key(|w| Reverse(w.chars().count()));
 
-        // todo - make directions a config parameter (function argument here)
-        let directions = vec![Direction::Right, Direction::Down, Direction::RightDown];
         // todo - favour placing words crossing other words
         let word_placements = shuffled_word_placements(words.len(), grid.squares.len(), directions);
 
