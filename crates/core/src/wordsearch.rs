@@ -13,7 +13,7 @@ pub struct Wordsearch {
 }
 
 impl Wordsearch {
-    pub(crate) fn new(words: Vec<String>, width: usize, height: usize) -> Self {
+    pub fn new(words: Vec<String>, width: usize, height: usize) -> Self {
         let mut grid = Grid::new(width, height);
 
         // Normalise words for use in grid. But keep exact input for word list
