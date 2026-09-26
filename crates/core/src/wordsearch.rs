@@ -52,7 +52,7 @@ impl fmt::Display for Wordsearch {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct FitWordsError;
 
 impl fmt::Display for FitWordsError {
@@ -117,4 +117,115 @@ fn fit_words(
     Ok(())
 }
 
-// todo - implement tests
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::grid::SquareContent::{Empty, Word};
+
+    #[test]
+    fn backtracking_places_previous_word_correctly() {
+        let mut grid = Grid::new(3, 3);
+        let words = ["aaa", "bbb"];
+        // By placing aaa on diagonal, bbb cannot fit anywhere
+        // Second placement in single row allows fitting bbb on another row
+        let placements = vec![
+            vec![
+                Placement::new(0, Direction::RightDown),
+                Placement::new(0, Direction::Right),
+            ],
+            vec![
+                Placement::new(0, Direction::Right),
+                Placement::new(3, Direction::Right),
+                Placement::new(6, Direction::Right),
+            ],
+        ];
+
+        fit_words(&mut grid, &words, &placements).unwrap();
+
+        assert_eq!(
+            grid.squares,
+            vec![
+                Word('a'),
+                Word('a'),
+                Word('a'),
+                Word('b'),
+                Word('b'),
+                Word('b'),
+                Empty,
+                Empty,
+                Empty,
+            ],
+        );
+    }
+
+    #[test]
+    fn backtracking_can_retreat_across_two_words() {
+        let mut grid = Grid::new(3, 3);
+        let words = ["aaa", "bbb", "ccc"];
+        let placements = vec![
+            vec![
+                Placement::new(0, Direction::Right),
+                Placement::new(6, Direction::Right),
+            ],
+            vec![
+                Placement::new(3, Direction::Right),
+                Placement::new(6, Direction::Right),
+            ],
+            vec![Placement::new(0, Direction::Right)],
+        ];
+
+        // With aaa on the top row, neither placement of bbb leaves room for ccc.
+        // The solver must retry aaa on the bottom row, then retry bbb from its
+        // first placement rather than its exhausted second placement.
+        fit_words(&mut grid, &words, &placements).unwrap();
+
+        assert_eq!(
+            grid.squares,
+            vec![
+                Word('c'),
+                Word('c'),
+                Word('c'),
+                Word('b'),
+                Word('b'),
+                Word('b'),
+                Word('a'),
+                Word('a'),
+                Word('a'),
+            ],
+        );
+    }
+
+    #[test]
+    fn new_normalises_grid_but_preserves_word_list() {
+        let puzzle =
+            Wordsearch::new(vec!["CAT".to_string()], vec![Direction::Right], 3, 1).unwrap();
+
+        assert_eq!(puzzle.grid.squares, vec![Word('c'), Word('a'), Word('t')]);
+        assert_eq!(puzzle.to_string(), "c a t\n\nCAT");
+    }
+
+    #[test]
+    fn returns_error_for_impossible_placements() {
+        let mut grid = Grid::new(3, 3);
+        let words = ["aaa", "bbb"];
+        let placements = vec![
+            vec![
+                Placement::new(0, Direction::Right),
+                Placement::new(3, Direction::Right),
+                Placement::new(6, Direction::Right),
+                Placement::new(0, Direction::RightDown),
+            ],
+            vec![
+                Placement::new(0, Direction::Down),
+                Placement::new(1, Direction::Down),
+                Placement::new(2, Direction::Down),
+            ],
+        ];
+
+        assert_eq!(
+            fit_words(&mut grid, &words, &placements),
+            Err(FitWordsError)
+        );
+        assert_eq!(grid.squares, vec![Empty; 9]);
+    }
+}
