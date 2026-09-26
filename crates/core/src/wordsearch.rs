@@ -120,7 +120,7 @@ fn fit_words(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::grid::SquareContent::{Empty, Word};
+    use crate::grid::SquareContent::{Empty, Filler, Word};
 
     #[test]
     fn backtracking_places_previous_word_correctly() {
@@ -202,6 +202,21 @@ mod tests {
 
         assert_eq!(puzzle.grid.squares, vec![Word('c'), Word('a'), Word('t')]);
         assert_eq!(puzzle.to_string(), "c a t\n\nCAT");
+    }
+
+    #[test]
+    fn new_with_no_words_fills_every_square() {
+        let puzzle = Wordsearch::new(vec![], vec![], 3, 2).unwrap();
+
+        assert!(puzzle.words.is_empty());
+        assert_eq!(puzzle.grid.squares.len(), 6);
+        assert!(
+            puzzle
+                .grid
+                .squares
+                .iter()
+                .all(|square| matches!(square, Filler('a'..='z')))
+        );
     }
 
     #[test]
