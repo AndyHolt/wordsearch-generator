@@ -23,7 +23,7 @@ fn main() {
 
     let directions = vec![Direction::Right, Direction::Down, Direction::RightDown];
 
-    let wordsearch = Wordsearch::new(my_words, directions, 10, 10);
+    let wordsearch = Wordsearch::new(my_words, directions, 10, 10).expect("couldn't fit words");
 
     print!("{}", wordsearch);
 }

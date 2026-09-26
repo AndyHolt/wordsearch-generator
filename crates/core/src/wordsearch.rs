@@ -1,6 +1,5 @@
 use core::fmt;
 use itertools::Itertools;
-use log::{debug, trace};
 use std::cmp::Reverse;
 
 use crate::grid::{Direction, Grid, Mark};
@@ -18,7 +17,7 @@ impl Wordsearch {
         directions: Vec<Direction>,
         width: usize,
         height: usize,
-    ) -> Self {
+    ) -> Result<Self, FitWordsError> {
         let mut grid = Grid::new(width, height);
 
         // Normalise words for use in grid. But keep exact input for word list
@@ -31,7 +30,7 @@ impl Wordsearch {
         // todo - favour placing words crossing other words
         let word_placements = shuffled_word_placements(words.len(), grid.squares.len(), directions);
 
-        fit_words(&mut grid, &words_by_length, &word_placements);
+        fit_words(&mut grid, &words_by_length, &word_placements)?;
 
         // todo - fill empty grid squares with letters
         // level 1: plain random sampling of letters
@@ -41,7 +40,7 @@ impl Wordsearch {
         // (maybe allow custom behaviour for different difficulty levels?)
         grid.fill_empty();
 
-        Self { grid, words }
+        Ok(Self { grid, words })
     }
 }
 
@@ -53,64 +52,69 @@ impl fmt::Display for Wordsearch {
     }
 }
 
-fn fit_words(grid: &mut Grid, words: &[&str], placements: &[Vec<Placement>]) {
-    // TODO fix the backtracking bug
-    // TODO refactor to provide a single loop with both word and placement indices managed in the loop
-    // TODO consider making each loop iteration a function call or a state transition which allows easy testing?
+#[derive(Debug)]
+pub struct FitWordsError;
+
+impl fmt::Display for FitWordsError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "could not fit words")
+    }
+}
+
+impl std::error::Error for FitWordsError {}
+
+fn fit_words(
+    grid: &mut Grid,
+    words: &[&str],
+    placements: &[Vec<Placement>],
+) -> Result<(), FitWordsError> {
     let mut word_idx = 0;
-    let mut grid_start_idx = 0;
+    let mut word_placement_idx = vec![0; words.len()];
     let mut mark_stack: Vec<Mark> = vec![];
-    let mut word_placement_stack: Vec<usize> = vec![];
 
-    'words: loop {
-        trace!("Start of words loop.");
-        trace!("word index: {}", word_idx);
-        trace!("grid start index: {}", grid_start_idx);
-        trace!("mark stack: {:?}", mark_stack);
-        trace!("word placement stack: {:?}", word_placement_stack);
+    while word_idx < words.len() {
+        // Handle backtracking if word_idx and word_placement_idx state require
+        if word_placement_idx[word_idx] >= placements[word_idx].len() {
+            if word_idx == 0 {
+                return Err(FitWordsError);
+            }
 
-        mark_stack.push(grid.get_mark());
+            // Reset current word so next time this word starts from first placement
+            word_placement_idx[word_idx] = 0;
 
-        'placement: loop {
-            let Ok(_) = grid.place_word(words[word_idx], placements[word_idx][grid_start_idx])
-            else {
-                debug!("Word placement failed");
+            // Remove previously placed word
+            grid.unwind_trail(
+                mark_stack
+                    .pop()
+                    .expect("every successfully placed word has a mark"),
+            );
 
-                // Word placement failed
-                // If more placements to try, try next one
-                if grid_start_idx < grid.squares.len() - 1 {
-                    grid_start_idx += 1;
-                    continue 'placement;
-                }
-                // Otherwise, we've reached a dead end.
-                // unwind last successfully placed word
-                grid.unwind_trail(mark_stack.pop().unwrap());
-                // go back to previous word. If there's no previous word, panic
-                if word_idx == 0 {
-                    panic!("Unable to place all words");
-                }
-                word_idx -= 1;
-                // resume placement of previous word from next placement possibility
-                grid_start_idx = word_placement_stack.pop().unwrap();
-                break 'placement;
-            };
-            // Word successfully placed, move onto next word
-            // capture current word's placement, so we can resume from next place if backtracking required
-            debug!("Successfully placed word");
-            word_placement_stack.push(grid_start_idx);
-            word_idx += 1;
-            grid_start_idx = 0;
-            break 'placement;
+            // go back to last word, starting at it's next placement
+            // if it has no next placement, that will be caught at start of next loop iteration
+            word_idx -= 1;
+            word_placement_idx[word_idx] += 1;
+            continue;
         }
-        trace!(
-            "Reached end of words loop, with word_idx: {}, words.len: {}",
-            word_idx,
-            words.len()
-        );
-        if word_idx == words.len() {
-            break 'words;
+
+        // Capture mark before placing word to allow unwind if necessary
+        let mark = grid.get_mark();
+
+        if grid
+            .place_word(
+                words[word_idx],
+                placements[word_idx][word_placement_idx[word_idx]],
+            )
+            .is_ok()
+        {
+            mark_stack.push(mark);
+            word_idx += 1;
+        } else {
+            word_placement_idx[word_idx] += 1;
         }
     }
+
+    // If reached here, all words have been successfully placed
+    Ok(())
 }
 
 // todo - implement tests
