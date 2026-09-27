@@ -2,9 +2,33 @@ use core::fmt;
 use itertools::Itertools;
 use std::cmp::Reverse;
 
-use crate::grid::{Direction, Grid, Mark};
+use crate::grid::{Direction, Grid, GridSizeError, Mark};
 use crate::placements::{Placement, shuffled_word_placements};
 use crate::words::normalise_word;
+
+#[derive(Debug, PartialEq)]
+pub enum GenerateError {
+    InvalidGridSize(GridSizeError),
+    CouldNotFitWords(FitWordsError),
+}
+
+impl fmt::Display for GenerateError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidGridSize(err) => write!(f, "could not create grid: {err}"),
+            Self::CouldNotFitWords(err) => write!(f, "could not fix words in grid: {err}"),
+        }
+    }
+}
+
+impl std::error::Error for GenerateError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::InvalidGridSize(err) => Some(err),
+            Self::CouldNotFitWords(err) => Some(err),
+        }
+    }
+}
 
 pub struct Wordsearch {
     grid: Grid,
@@ -17,8 +41,8 @@ impl Wordsearch {
         directions: Vec<Direction>,
         width: usize,
         height: usize,
-    ) -> Result<Self, FitWordsError> {
-        let mut grid = Grid::new(width, height);
+    ) -> Result<Self, GenerateError> {
+        let mut grid = Grid::new(width, height).map_err(GenerateError::InvalidGridSize)?;
 
         // Normalise words for use in grid. But keep exact input for word list
         let normalised_words: Vec<String> = words.iter().map(|w| normalise_word(w)).collect();
@@ -30,7 +54,8 @@ impl Wordsearch {
         // todo - favour placing words crossing other words
         let word_placements = shuffled_word_placements(words.len(), grid.squares.len(), directions);
 
-        fit_words(&mut grid, &words_by_length, &word_placements)?;
+        fit_words(&mut grid, &words_by_length, &word_placements)
+            .map_err(GenerateError::CouldNotFitWords)?;
 
         // todo - fill empty grid squares with letters
         // level 1: plain random sampling of letters
@@ -124,7 +149,7 @@ mod tests {
 
     #[test]
     fn backtracking_places_previous_word_correctly() {
-        let mut grid = Grid::new(3, 3);
+        let mut grid = Grid::new(3, 3).unwrap();
         let words = ["aaa", "bbb"];
         // By placing aaa on diagonal, bbb cannot fit anywhere
         // Second placement in single row allows fitting bbb on another row
@@ -160,7 +185,7 @@ mod tests {
 
     #[test]
     fn backtracking_can_retreat_across_two_words() {
-        let mut grid = Grid::new(3, 3);
+        let mut grid = Grid::new(3, 3).unwrap();
         let words = ["aaa", "bbb", "ccc"];
         let placements = vec![
             vec![
@@ -221,7 +246,7 @@ mod tests {
 
     #[test]
     fn returns_error_for_impossible_placements() {
-        let mut grid = Grid::new(3, 3);
+        let mut grid = Grid::new(3, 3).unwrap();
         let words = ["aaa", "bbb"];
         let placements = vec![
             vec![

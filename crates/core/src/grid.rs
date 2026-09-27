@@ -7,6 +7,8 @@ use std::cmp::max;
 use std::fmt::Write;
 use strum::EnumIter;
 
+const MAX_GRID_DIMENSION: usize = 256;
+
 #[derive(PartialEq, Eq, Debug)]
 pub(crate) enum AddWordError {
     InvalidStartPosition,
@@ -25,9 +27,9 @@ pub(crate) enum SquareContent {
 impl fmt::Display for SquareContent {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_char(match self {
-            SquareContent::Empty => '.',
-            SquareContent::Word(ch) => *ch,
-            SquareContent::Filler(ch) => *ch,
+            Self::Empty => '.',
+            Self::Word(ch) => *ch,
+            Self::Filler(ch) => *ch,
         })
     }
 }
@@ -69,6 +71,29 @@ impl Direction {
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct Mark(usize);
 
+#[derive(Debug, PartialEq)]
+pub enum GridSizeError {
+    ZeroDimension { width: usize, height: usize },
+    DimensionTooLarge { width: usize, height: usize },
+}
+
+impl fmt::Display for GridSizeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ZeroDimension { width, height } => write!(
+                f,
+                "Width and height must be positive. Got width: {width}; height: {height}."
+            ),
+            Self::DimensionTooLarge { width, height } => write!(
+                f,
+                "Width and height must be less than {MAX_GRID_DIMENSION}, got width: {width}, height: {height}."
+            ),
+        }
+    }
+}
+
+impl std::error::Error for GridSizeError {}
+
 pub(crate) struct Grid {
     // todo - is pub the right approach for squares?
     pub squares: Vec<SquareContent>,
@@ -78,13 +103,20 @@ pub(crate) struct Grid {
 }
 
 impl Grid {
-    pub(crate) fn new(width: usize, height: usize) -> Self {
-        Grid {
+    pub(crate) fn new(width: usize, height: usize) -> Result<Self, GridSizeError> {
+        if width == 0 || height == 0 {
+            return Err(GridSizeError::ZeroDimension { width, height });
+        }
+        if width > MAX_GRID_DIMENSION || height > MAX_GRID_DIMENSION {
+            return Err(GridSizeError::DimensionTooLarge { width, height });
+        }
+
+        Ok(Grid {
             squares: vec![SquareContent::Empty; width * height],
             width,
             height,
             trail: vec![],
-        }
+        })
     }
 
     fn next_square(&self, start: usize, direction: Direction) -> Result<usize, AddWordError> {
@@ -264,15 +296,83 @@ mod tests {
 
     #[test]
     fn creates_grid() {
-        let grid = Grid::new(4, 5);
+        let grid = Grid::new(4, 5).unwrap();
         assert_eq!(grid.width, 4);
         assert_eq!(grid.height, 5);
         assert_eq!(grid.squares.len(), 20);
     }
 
     #[test]
+    fn new_grid_errors_on_zero_width() {
+        assert!(matches!(
+            Grid::new(0, 5),
+            Err(GridSizeError::ZeroDimension {
+                width: 0,
+                height: 5
+            }),
+        ));
+    }
+
+    #[test]
+    fn new_grid_errors_on_zero_height() {
+        assert!(matches!(
+            Grid::new(4, 0),
+            Err(GridSizeError::ZeroDimension {
+                width: 4,
+                height: 0
+            }),
+        ));
+    }
+
+    #[test]
+    fn new_grid_errors_on_zero_width_and_height() {
+        assert!(matches!(
+            Grid::new(0, 0),
+            Err(GridSizeError::ZeroDimension {
+                width: 0,
+                height: 0
+            }),
+        ));
+    }
+
+    const LARGE_DIMENSION: usize = MAX_GRID_DIMENSION + 1;
+
+    #[test]
+    fn new_grid_errors_on_large_width() {
+        assert!(matches!(
+            Grid::new(LARGE_DIMENSION, 5),
+            Err(GridSizeError::DimensionTooLarge {
+                width: LARGE_DIMENSION,
+                height: 5
+            }),
+        ));
+    }
+
+    #[test]
+    fn new_grid_errors_on_large_height() {
+        assert!(matches!(
+            Grid::new(4, LARGE_DIMENSION),
+            Err(GridSizeError::DimensionTooLarge {
+                width: 4,
+                height: LARGE_DIMENSION,
+            }),
+        ));
+    }
+
+    #[test]
+    fn new_grid_errors_on_large_width_and_height() {
+        assert!(matches!(
+            Grid::new(LARGE_DIMENSION, LARGE_DIMENSION),
+            Err(GridSizeError::DimensionTooLarge {
+                width: LARGE_DIMENSION,
+                height: LARGE_DIMENSION,
+            }),
+        ));
+    }
+
+    #[test]
     fn gets_next_square() {
-        let grid = Grid::new(3, 3);
+        let grid = Grid::new(3, 3).unwrap();
 
         for direction in Direction::iter() {
             let expected = match direction {
@@ -292,7 +392,7 @@ mod tests {
 
     #[test]
     fn next_square_errors_when_overflow() {
-        let grid = Grid::new(3, 3);
+        let grid = Grid::new(3, 3).unwrap();
 
         // top row and moving up
         assert_eq!(
@@ -318,7 +418,7 @@ mod tests {
 
     #[test]
     fn next_square_invalid_start_square() {
-        let grid = Grid::new(3, 3);
+        let grid = Grid::new(3, 3).unwrap();
         assert_eq!(
             grid.next_square(9, Direction::Right),
             Err(AddWordError::InvalidStartPosition)
@@ -327,7 +427,7 @@ mod tests {
 
     #[test]
     fn place_word_errors_for_too_long_word() {
-        let mut grid = Grid::new(3, 3);
+        let mut grid = Grid::new(3, 3).unwrap();
 
         assert_eq!(
             grid.place_word("long", Placement::new(0, Direction::Right),),
@@ -337,7 +437,7 @@ mod tests {
 
     #[test]
     fn simple_word_placement() {
-        let mut grid = Grid::new(4, 2);
+        let mut grid = Grid::new(4, 2).unwrap();
         assert_eq!(
             grid.place_word("word", Placement::new(0, Direction::Right),),
             Ok(()),
@@ -346,7 +446,7 @@ mod tests {
 
     #[test]
     fn word_placement_overflow() {
-        let mut grid = Grid::new(4, 2);
+        let mut grid = Grid::new(4, 2).unwrap();
         let prev = grid.squares.clone();
         assert_eq!(
             grid.place_word("word", Placement::new(2, Direction::Right),),
@@ -357,7 +457,7 @@ mod tests {
 
     #[test]
     fn word_placement_with_crossing() {
-        let mut grid = Grid::new(4, 4);
+        let mut grid = Grid::new(4, 4).unwrap();
         let _ = grid.place_word("word", Placement::new(4, Direction::Right));
         assert_eq!(
             grid.place_word("grid", Placement::new(2, Direction::Down),),
@@ -367,7 +467,7 @@ mod tests {
 
     #[test]
     fn word_placement_with_crash() {
-        let mut grid = Grid::new(4, 4);
+        let mut grid = Grid::new(4, 4).unwrap();
         let _ = grid.place_word("word", Placement::new(4, Direction::Right));
         let prev = grid.squares.clone();
         assert_eq!(
