@@ -13,6 +13,7 @@ pub enum GenerateError {
     NoWords,
     NoDirections,
     WordTooLong { word: String },
+    WordContainsNoUsableCharacters { word: String },
 }
 
 impl fmt::Display for GenerateError {
@@ -24,6 +25,9 @@ impl fmt::Display for GenerateError {
             Self::NoDirections => write!(f, "no directions provided"),
             Self::WordTooLong { word } => {
                 write!(f, "normalised word too long to fit in grid: {word}")
+            }
+            Self::WordContainsNoUsableCharacters { word } => {
+                write!(f, "word \"{word}\" contains no usable characters")
             }
         }
     }
@@ -37,6 +41,7 @@ impl std::error::Error for GenerateError {
             Self::NoWords => None,
             Self::NoDirections => None,
             Self::WordTooLong { .. } => None,
+            Self::WordContainsNoUsableCharacters { .. } => None,
         }
     }
 }
@@ -65,6 +70,14 @@ impl Wordsearch {
 
         // Normalise words for use in grid. But keep exact input for word list
         let normalised_words: Vec<String> = words.iter().map(|w| normalise_word(w)).collect();
+
+        for (original, normalised) in words.iter().zip(&normalised_words) {
+            if normalised.chars().count() == 0 {
+                return Err(GenerateError::WordContainsNoUsableCharacters {
+                    word: original.clone(),
+                });
+            }
+        }
 
         // sort words by length
         let mut words_by_length: Vec<&str> = normalised_words.iter().map(String::as_str).collect();
@@ -187,7 +200,23 @@ mod tests {
         assert!(matches!(
             Wordsearch::new(vec![long], vec![Direction::Right, Direction::Down], 3, 3),
             Err(GenerateError::WordTooLong { word }) if word == "long"
-        ))
+        ));
+    }
+
+    #[test]
+    fn new_errors_with_empty_word() {
+        assert!(matches!(
+            Wordsearch::new(vec!["".to_string()], vec![Direction::Right], 3, 3),
+            Err(GenerateError::WordContainsNoUsableCharacters { word }) if word.is_empty(),
+        ));
+    }
+
+    #[test]
+    fn new_errors_with_normalised_empty_word() {
+        assert!(matches!(
+            Wordsearch::new(vec!["__".to_string()], vec![Direction::Right], 3, 3),
+            Err(GenerateError::WordContainsNoUsableCharacters { word }) if word == "__",
+        ));
     }
 
     #[test]
