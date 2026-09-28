@@ -1,5 +1,7 @@
 use core::fmt;
 use itertools::Itertools;
+use rand::SeedableRng;
+use rand::rngs::ChaCha8Rng;
 use std::cmp::Reverse;
 use std::collections::HashSet;
 
@@ -63,6 +65,7 @@ impl Wordsearch {
         mut directions: Vec<Direction>,
         width: usize,
         height: usize,
+        seed: u64,
     ) -> Result<Self, GenerateError> {
         let mut grid = Grid::new(width, height).map_err(GenerateError::InvalidGridSize)?;
 
@@ -105,7 +108,13 @@ impl Wordsearch {
         }
 
         // todo - favour placing words crossing other words
-        let word_placements = shuffled_word_placements(words.len(), grid.squares.len(), directions);
+        let mut placement_rng = generation_rng(seed, 0);
+        let word_placements = shuffled_word_placements(
+            words.len(),
+            grid.squares.len(),
+            directions,
+            &mut placement_rng,
+        );
 
         fit_words(&mut grid, &words_by_length, &word_placements)
             .map_err(GenerateError::CouldNotFitWords)?;
@@ -116,10 +125,20 @@ impl Wordsearch {
         // level 3: sample based on word list frequencies, and english letter frequencies
         // level 4: place bigrams, not just single letters
         // (maybe allow custom behaviour for different difficulty levels?)
-        grid.fill_empty();
+        let mut filler_rng = generation_rng(seed, 1);
+        grid.fill_empty(&mut filler_rng);
 
         Ok(Self { grid, words })
     }
+}
+
+// Domain-separate the streams so changing the placement draw count does not
+// also change filler for an otherwise identical layout.
+fn generation_rng(seed: u64, domain: u8) -> ChaCha8Rng {
+    let mut bytes = [0; 32];
+    bytes[..8].copy_from_slice(&seed.to_le_bytes());
+    bytes[8] = domain;
+    ChaCha8Rng::from_seed(bytes)
 }
 
 impl fmt::Display for Wordsearch {
@@ -204,7 +223,7 @@ mod tests {
     #[test]
     fn new_errors_on_no_words() {
         assert!(matches!(
-            Wordsearch::new(vec![], vec![Direction::Right], 3, 3),
+            Wordsearch::new(vec![], vec![Direction::Right], 3, 3, 42),
             Err(GenerateError::NoWords),
         ));
     }
@@ -213,7 +232,7 @@ mod tests {
     fn new_errors_with_too_long_word() {
         let long = "long".to_string();
         assert!(matches!(
-            Wordsearch::new(vec![long], vec![Direction::Right, Direction::Down], 3, 3),
+            Wordsearch::new(vec![long], vec![Direction::Right, Direction::Down], 3, 3, 42),
             Err(GenerateError::WordTooLong { word }) if word == "long"
         ));
     }
@@ -221,7 +240,7 @@ mod tests {
     #[test]
     fn new_errors_with_empty_word() {
         assert!(matches!(
-            Wordsearch::new(vec!["".to_string()], vec![Direction::Right], 3, 3),
+            Wordsearch::new(vec!["".to_string()], vec![Direction::Right], 3, 3, 42),
             Err(GenerateError::WordContainsNoUsableCharacters { word }) if word.is_empty(),
         ));
     }
@@ -229,7 +248,7 @@ mod tests {
     #[test]
     fn new_errors_with_normalised_empty_word() {
         assert!(matches!(
-            Wordsearch::new(vec!["__".to_string()], vec![Direction::Right], 3, 3),
+            Wordsearch::new(vec!["__".to_string()], vec![Direction::Right], 3, 3, 42),
             Err(GenerateError::WordContainsNoUsableCharacters { word }) if word == "__",
         ));
     }
@@ -241,7 +260,8 @@ mod tests {
                 vec!["aaa".to_string(), "aaa".to_string()],
                 vec![Direction::Right],
                 3,
-                3
+                3,
+                42,
             ),
             Err(GenerateError::DuplicateWord { .. }),
         ));
@@ -254,7 +274,8 @@ mod tests {
                 vec!["aaa".to_string(), "a-a*a!".to_string()],
                 vec![Direction::Right],
                 3,
-                3
+                3,
+                42,
             ),
             Err(GenerateError::DuplicateWord { .. }),
         ));
@@ -263,7 +284,7 @@ mod tests {
     #[test]
     fn new_errors_on_no_directions() {
         assert!(matches!(
-            Wordsearch::new(vec!["aaa".to_string(), "bbb".to_string()], vec![], 3, 3),
+            Wordsearch::new(vec!["aaa".to_string(), "bbb".to_string()], vec![], 3, 3, 42),
             Err(GenerateError::NoDirections),
         ));
     }
@@ -344,7 +365,7 @@ mod tests {
     #[test]
     fn new_normalises_grid_but_preserves_word_list() {
         let puzzle =
-            Wordsearch::new(vec!["CAT".to_string()], vec![Direction::Right], 3, 1).unwrap();
+            Wordsearch::new(vec!["CAT".to_string()], vec![Direction::Right], 3, 1, 42).unwrap();
 
         assert_eq!(puzzle.grid.squares, vec![Word('c'), Word('a'), Word('t')]);
         assert_eq!(puzzle.to_string(), "c a t\n\nCAT");
@@ -389,11 +410,62 @@ mod tests {
     }
 
     #[test]
+    fn same_seed_reproduces_complete_puzzle() {
+        let generate = |seed| {
+            Wordsearch::new(
+                vec!["cat".to_string(), "dog".to_string()],
+                vec![Direction::Right, Direction::Down],
+                6,
+                6,
+                seed,
+            )
+            .unwrap()
+        };
+
+        let first = generate(42);
+        let replay = generate(42);
+        assert_eq!(first.grid.squares, replay.grid.squares);
+        assert_eq!(first.to_string(), replay.to_string());
+        assert_ne!(first.grid.squares, generate(43).grid.squares);
+    }
+
+    #[test]
+    fn seed_controls_placement_order() {
+        let candidates = |seed| {
+            shuffled_word_placements(
+                1,
+                16,
+                vec![Direction::Right, Direction::Down],
+                &mut generation_rng(seed, 0),
+            )
+        };
+        assert_eq!(candidates(42), candidates(42));
+        assert_ne!(candidates(42), candidates(43));
+    }
+
+    #[test]
+    fn seed_controls_filler() {
+        let fill = |seed| {
+            let mut grid = Grid::new(8, 8).unwrap();
+            grid.fill_empty(&mut generation_rng(seed, 1));
+            grid.squares
+        };
+        assert_eq!(fill(42), fill(42));
+        assert_ne!(fill(42), fill(43));
+    }
+
+    #[test]
     fn duplicate_directions_do_not_change_placements() {
         let words = vec!["hello".to_string()];
 
-        let unique =
-            Wordsearch::new(words.clone(), vec![Direction::Right, Direction::Down], 5, 5).unwrap();
+        let unique = Wordsearch::new(
+            words.clone(),
+            vec![Direction::Right, Direction::Down],
+            5,
+            5,
+            42,
+        )
+        .unwrap();
         let duplicated = Wordsearch::new(
             words.clone(),
             vec![
@@ -404,6 +476,7 @@ mod tests {
             ],
             5,
             5,
+            42,
         )
         .unwrap();
 

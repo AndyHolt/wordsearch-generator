@@ -3,6 +3,7 @@ use crate::placements::Placement;
 use core::fmt;
 use itertools::Itertools;
 use log::debug;
+use rand::Rng;
 use std::cmp::max;
 use std::fmt::Write;
 use strum::EnumIter;
@@ -216,10 +217,10 @@ impl Grid {
         Ok(())
     }
 
-    pub(crate) fn fill_empty(&mut self) {
+    pub(crate) fn fill_empty(&mut self, rng: &mut impl Rng) {
         for s in self.squares.iter_mut() {
             if matches!(s, SquareContent::Empty) {
-                *s = SquareContent::Filler(random_letter());
+                *s = SquareContent::Filler(random_letter(rng));
             }
         }
     }
