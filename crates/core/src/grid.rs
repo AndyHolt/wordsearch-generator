@@ -34,7 +34,7 @@ impl fmt::Display for SquareContent {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, EnumIter)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, EnumIter, PartialOrd, Ord)]
 pub enum Direction {
     Right,
     Down,

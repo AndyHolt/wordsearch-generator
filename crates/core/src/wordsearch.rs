@@ -60,7 +60,7 @@ pub struct Wordsearch {
 impl Wordsearch {
     pub fn new(
         words: Vec<String>,
-        directions: Vec<Direction>,
+        mut directions: Vec<Direction>,
         width: usize,
         height: usize,
     ) -> Result<Self, GenerateError> {
@@ -73,6 +73,9 @@ impl Wordsearch {
         if directions.is_empty() {
             return Err(GenerateError::NoDirections);
         }
+        // Dedup direction. First sort, as dedup() only works with adjacent elements
+        directions.sort_unstable();
+        directions.dedup();
 
         // Normalise words for use in grid. But keep exact input for word list
         let normalised_words: Vec<String> = words.iter().map(|w| normalise_word(w)).collect();
@@ -370,5 +373,40 @@ mod tests {
             Err(FitWordsError)
         );
         assert_eq!(grid.squares, vec![Empty; 9]);
+    }
+
+    // helper function for testing placements
+    fn placed_letters(wordsearch: &Wordsearch) -> Vec<Option<char>> {
+        wordsearch
+            .grid
+            .squares
+            .iter()
+            .map(|square| match square {
+                Word(ch) => Some(*ch),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn duplicate_directions_do_not_change_placements() {
+        let words = vec!["hello".to_string()];
+
+        let unique =
+            Wordsearch::new(words.clone(), vec![Direction::Right, Direction::Down], 5, 5).unwrap();
+        let duplicated = Wordsearch::new(
+            words.clone(),
+            vec![
+                Direction::Down,
+                Direction::Right,
+                Direction::Down,
+                Direction::Right,
+            ],
+            5,
+            5,
+        )
+        .unwrap();
+
+        assert_eq!(placed_letters(&unique), placed_letters(&duplicated));
     }
 }
