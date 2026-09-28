@@ -10,6 +10,7 @@ use crate::words::normalise_word;
 pub enum GenerateError {
     InvalidGridSize(GridSizeError),
     CouldNotFitWords(FitWordsError),
+    NoWords,
 }
 
 impl fmt::Display for GenerateError {
@@ -17,6 +18,7 @@ impl fmt::Display for GenerateError {
         match self {
             Self::InvalidGridSize(err) => write!(f, "could not create grid: {err}"),
             Self::CouldNotFitWords(err) => write!(f, "could not fix words in grid: {err}"),
+            Self::NoWords => write!(f, "no words provided"),
         }
     }
 }
@@ -26,6 +28,7 @@ impl std::error::Error for GenerateError {
         match self {
             Self::InvalidGridSize(err) => Some(err),
             Self::CouldNotFitWords(err) => Some(err),
+            Self::NoWords => None,
         }
     }
 }
@@ -43,6 +46,10 @@ impl Wordsearch {
         height: usize,
     ) -> Result<Self, GenerateError> {
         let mut grid = Grid::new(width, height).map_err(GenerateError::InvalidGridSize)?;
+
+        if words.is_empty() {
+            return Err(GenerateError::NoWords);
+        }
 
         // Normalise words for use in grid. But keep exact input for word list
         let normalised_words: Vec<String> = words.iter().map(|w| normalise_word(w)).collect();
@@ -145,7 +152,16 @@ fn fit_words(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::grid::SquareContent::{Empty, Filler, Word};
+    use crate::grid::Direction;
+    use crate::grid::SquareContent::{Empty, Word};
+
+    #[test]
+    fn no_words_raises_error() {
+        assert!(matches!(
+            Wordsearch::new(vec![], vec![Direction::Right], 3, 3),
+            Err(GenerateError::NoWords),
+        ));
+    }
 
     #[test]
     fn backtracking_places_previous_word_correctly() {
@@ -227,21 +243,6 @@ mod tests {
 
         assert_eq!(puzzle.grid.squares, vec![Word('c'), Word('a'), Word('t')]);
         assert_eq!(puzzle.to_string(), "c a t\n\nCAT");
-    }
-
-    #[test]
-    fn new_with_no_words_fills_every_square() {
-        let puzzle = Wordsearch::new(vec![], vec![], 3, 2).unwrap();
-
-        assert!(puzzle.words.is_empty());
-        assert_eq!(puzzle.grid.squares.len(), 6);
-        assert!(
-            puzzle
-                .grid
-                .squares
-                .iter()
-                .all(|square| matches!(square, Filler('a'..='z')))
-        );
     }
 
     #[test]
