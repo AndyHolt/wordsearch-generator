@@ -1,6 +1,7 @@
 use core::fmt;
 use itertools::Itertools;
 use std::cmp::Reverse;
+use std::collections::HashSet;
 
 use crate::grid::{Direction, Grid, GridSizeError, Mark};
 use crate::placements::{Placement, shuffled_word_placements};
@@ -14,6 +15,7 @@ pub enum GenerateError {
     NoDirections,
     WordTooLong { word: String },
     WordContainsNoUsableCharacters { word: String },
+    DuplicateWord { word: String },
 }
 
 impl fmt::Display for GenerateError {
@@ -29,6 +31,9 @@ impl fmt::Display for GenerateError {
             Self::WordContainsNoUsableCharacters { word } => {
                 write!(f, "word \"{word}\" contains no usable characters")
             }
+            Self::DuplicateWord { word } => {
+                write!(f, "word \"{word}\" is duplicate (in normalised form)")
+            }
         }
     }
 }
@@ -42,6 +47,7 @@ impl std::error::Error for GenerateError {
             Self::NoDirections => None,
             Self::WordTooLong { .. } => None,
             Self::WordContainsNoUsableCharacters { .. } => None,
+            Self::DuplicateWord { .. } => None,
         }
     }
 }
@@ -71,9 +77,15 @@ impl Wordsearch {
         // Normalise words for use in grid. But keep exact input for word list
         let normalised_words: Vec<String> = words.iter().map(|w| normalise_word(w)).collect();
 
+        let mut seen = HashSet::new();
         for (original, normalised) in words.iter().zip(&normalised_words) {
             if normalised.chars().count() == 0 {
                 return Err(GenerateError::WordContainsNoUsableCharacters {
+                    word: original.clone(),
+                });
+            }
+            if !seen.insert(normalised.as_str()) {
+                return Err(GenerateError::DuplicateWord {
                     word: original.clone(),
                 });
             }
@@ -216,6 +228,32 @@ mod tests {
         assert!(matches!(
             Wordsearch::new(vec!["__".to_string()], vec![Direction::Right], 3, 3),
             Err(GenerateError::WordContainsNoUsableCharacters { word }) if word == "__",
+        ));
+    }
+
+    #[test]
+    fn new_errors_with_duplicate_words() {
+        assert!(matches!(
+            Wordsearch::new(
+                vec!["aaa".to_string(), "aaa".to_string()],
+                vec![Direction::Right],
+                3,
+                3
+            ),
+            Err(GenerateError::DuplicateWord { .. }),
+        ));
+    }
+
+    #[test]
+    fn new_errors_with_duplicate_normalised_words() {
+        assert!(matches!(
+            Wordsearch::new(
+                vec!["aaa".to_string(), "a-a*a!".to_string()],
+                vec![Direction::Right],
+                3,
+                3
+            ),
+            Err(GenerateError::DuplicateWord { .. }),
         ));
     }
 
