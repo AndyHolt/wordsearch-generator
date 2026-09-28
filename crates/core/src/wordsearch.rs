@@ -12,6 +12,7 @@ pub enum GenerateError {
     CouldNotFitWords(FitWordsError),
     NoWords,
     NoDirections,
+    WordTooLong { word: String },
 }
 
 impl fmt::Display for GenerateError {
@@ -21,6 +22,9 @@ impl fmt::Display for GenerateError {
             Self::CouldNotFitWords(err) => write!(f, "could not fix words in grid: {err}"),
             Self::NoWords => write!(f, "no words provided"),
             Self::NoDirections => write!(f, "no directions provided"),
+            Self::WordTooLong { word } => {
+                write!(f, "normalised word too long to fit in grid: {word}")
+            }
         }
     }
 }
@@ -32,6 +36,7 @@ impl std::error::Error for GenerateError {
             Self::CouldNotFitWords(err) => Some(err),
             Self::NoWords => None,
             Self::NoDirections => None,
+            Self::WordTooLong { .. } => None,
         }
     }
 }
@@ -64,6 +69,12 @@ impl Wordsearch {
         // sort words by length
         let mut words_by_length: Vec<&str> = normalised_words.iter().map(String::as_str).collect();
         words_by_length.sort_unstable_by_key(|w| Reverse(w.chars().count()));
+
+        if words_by_length[0].chars().count() > width.max(height) {
+            return Err(GenerateError::WordTooLong {
+                word: words_by_length[0].to_string(),
+            });
+        }
 
         // todo - favour placing words crossing other words
         let word_placements = shuffled_word_placements(words.len(), grid.squares.len(), directions);
@@ -168,6 +179,15 @@ mod tests {
             Wordsearch::new(vec![], vec![Direction::Right], 3, 3),
             Err(GenerateError::NoWords),
         ));
+    }
+
+    #[test]
+    fn new_errors_with_too_long_word() {
+        let long = "long".to_string();
+        assert!(matches!(
+            Wordsearch::new(vec![long], vec![Direction::Right, Direction::Down], 3, 3),
+            Err(GenerateError::WordTooLong { word }) if word == "long"
+        ))
     }
 
     #[test]
