@@ -11,6 +11,7 @@ pub enum GenerateError {
     InvalidGridSize(GridSizeError),
     CouldNotFitWords(FitWordsError),
     NoWords,
+    NoDirections,
 }
 
 impl fmt::Display for GenerateError {
@@ -19,6 +20,7 @@ impl fmt::Display for GenerateError {
             Self::InvalidGridSize(err) => write!(f, "could not create grid: {err}"),
             Self::CouldNotFitWords(err) => write!(f, "could not fix words in grid: {err}"),
             Self::NoWords => write!(f, "no words provided"),
+            Self::NoDirections => write!(f, "no directions provided"),
         }
     }
 }
@@ -29,6 +31,7 @@ impl std::error::Error for GenerateError {
             Self::InvalidGridSize(err) => Some(err),
             Self::CouldNotFitWords(err) => Some(err),
             Self::NoWords => None,
+            Self::NoDirections => None,
         }
     }
 }
@@ -49,6 +52,10 @@ impl Wordsearch {
 
         if words.is_empty() {
             return Err(GenerateError::NoWords);
+        }
+
+        if directions.is_empty() {
+            return Err(GenerateError::NoDirections);
         }
 
         // Normalise words for use in grid. But keep exact input for word list
@@ -156,10 +163,18 @@ mod tests {
     use crate::grid::SquareContent::{Empty, Word};
 
     #[test]
-    fn no_words_raises_error() {
+    fn new_errors_on_no_words() {
         assert!(matches!(
             Wordsearch::new(vec![], vec![Direction::Right], 3, 3),
             Err(GenerateError::NoWords),
+        ));
+    }
+
+    #[test]
+    fn new_errors_on_no_directions() {
+        assert!(matches!(
+            Wordsearch::new(vec!["aaa".to_string(), "bbb".to_string()], vec![], 3, 3),
+            Err(GenerateError::NoDirections),
         ));
     }
 
