@@ -4,6 +4,11 @@ use wordsearch_core::{Direction, Wordsearch};
 #[derive(Parser)]
 #[command(version, about)]
 struct Cli {
+    words: Vec<String>,
+    #[arg(short, long, default_value_t = 10)]
+    width: usize,
+    #[arg(short = 't', long, default_value_t = 10)]
+    height: usize,
     /// Seed used to reproduce the puzzle (including filler letters).
     #[arg(long, default_value_t = 42)]
     seed: u64,
@@ -14,20 +19,9 @@ fn main() {
 
     let cli = Cli::parse();
 
-    let my_words = vec![
-        "Hello".to_string(),
-        "ThisislOng".to_string(),
-        "world".to_string(),
-        "foo".to_string(),
-        "bar".to_string(),
-        "baz".to_string(),
-        "bim".to_string(),
-        "x".to_string(),
-    ];
-
     let directions = vec![Direction::Right, Direction::Down, Direction::RightDown];
 
-    let wordsearch = Wordsearch::new(my_words, directions, 10, 10, cli.seed)
+    let wordsearch = Wordsearch::new(cli.words, directions, cli.width, cli.height, cli.seed)
         .expect("couldn't create wordsearch");
 
     print!("{}", wordsearch);
