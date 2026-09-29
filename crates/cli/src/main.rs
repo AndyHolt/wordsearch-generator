@@ -16,17 +16,18 @@ struct Cli {
     seed: u64,
 }
 
-fn main() {
+fn main() -> anyhow::Result<()> {
     env_logger::init();
 
     let cli = Cli::parse();
 
     let directions: Vec<Direction> = cli.directions.into_iter().map(Into::into).collect();
 
-    let wordsearch = Wordsearch::new(cli.words, directions, cli.width, cli.height, cli.seed)
-        .expect("couldn't create wordsearch");
+    let wordsearch = Wordsearch::new(cli.words, directions, cli.width, cli.height, cli.seed)?;
 
-    print!("{}", wordsearch);
+    print!("{wordsearch}");
+
+    Ok(())
 }
 
 #[derive(Clone, Copy, clap::ValueEnum)]
