@@ -363,6 +363,26 @@ mod tests {
     }
 
     #[test]
+    fn crossed_words_place_correctly() {
+        let mut grid = Grid::new(3, 3).unwrap();
+        let words = ["cat", "bar"];
+        let placements = vec![
+            vec![
+                Placement::new(0, Direction::Right),
+                Placement::new(3, Direction::Right),
+                Placement::new(6, Direction::Right),
+            ],
+            vec![
+                Placement::new(0, Direction::Left),
+                Placement::new(1, Direction::Left),
+                Placement::new(2, Direction::Left),
+            ],
+        ];
+
+        assert!(fit_words(&mut grid, &words, &placements).is_ok());
+    }
+
+    #[test]
     fn new_normalises_grid_but_preserves_word_list() {
         let puzzle =
             Wordsearch::new(vec!["CAT".to_string()], vec![Direction::Right], 3, 1, 42).unwrap();
