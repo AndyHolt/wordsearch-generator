@@ -4,7 +4,6 @@ use core::fmt;
 use itertools::Itertools;
 use log::debug;
 use rand::Rng;
-use std::cmp::max;
 use std::fmt::Write;
 use strum::EnumIter;
 
@@ -173,7 +172,7 @@ impl Grid {
     ) -> Result<(), AddWordError> {
         debug!("attempting to place word {}", word);
 
-        if word.len() > max(self.width, self.height) {
+        if word.chars().count() > self.width.max(self.height) {
             debug!("Word too long for grid");
             return Err(AddWordError::TooLong);
         }
@@ -433,6 +432,16 @@ mod tests {
         assert_eq!(
             grid.place_word("long", Placement::new(0, Direction::Right),),
             Err(AddWordError::TooLong),
+        );
+    }
+
+    #[test]
+    fn place_word_no_error_for_unicode_chars_which_fit() {
+        let mut grid = Grid::new(3, 3).unwrap();
+
+        assert!(
+            grid.place_word("déf", Placement::new(0, Direction::Right))
+                .is_ok()
         );
     }
 
