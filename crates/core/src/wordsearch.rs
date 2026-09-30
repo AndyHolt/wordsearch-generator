@@ -5,7 +5,9 @@ use rand::rngs::ChaCha8Rng;
 use std::cmp::Reverse;
 use std::collections::HashSet;
 
-use crate::grid::{Direction, Grid, GridSizeError, Mark};
+use crate::Cell;
+use crate::cell::CellKind;
+use crate::grid::{Direction, Grid, GridSizeError, Mark, SquareContent};
 use crate::placements::{Placement, shuffled_word_placements};
 use crate::words::normalise_word;
 
@@ -129,6 +131,30 @@ impl Wordsearch {
         grid.fill_empty(&mut filler_rng);
 
         Ok(Self { grid, words })
+    }
+}
+
+// Read-only, public interface for a generated wordsearch
+impl Wordsearch {
+    pub fn width(&self) -> usize {
+        self.grid.width()
+    }
+
+    pub fn height(&self) -> usize {
+        self.grid.height()
+    }
+
+    pub fn words(&self) -> &[String] {
+        &self.words
+    }
+
+    // One cell per square, in grid.squares order
+    pub fn cells(&self) -> impl Iterator<Item = Cell> + '_ {
+        self.grid.squares.iter().map(|square| match square {
+            SquareContent::Word(letter) => Cell::new(*letter, CellKind::Word),
+            SquareContent::Filler(letter) => Cell::new(*letter, CellKind::Filler),
+            SquareContent::Empty => unreachable!("generated wordsearch has no empty cells"),
+        })
     }
 }
 

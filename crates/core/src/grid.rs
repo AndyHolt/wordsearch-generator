@@ -119,6 +119,14 @@ impl Grid {
         })
     }
 
+    pub(crate) fn width(&self) -> usize {
+        self.width
+    }
+
+    pub(crate) fn height(&self) -> usize {
+        self.height
+    }
+
     fn next_square(&self, start: usize, direction: Direction) -> Result<usize, AddWordError> {
         // validate start position
         if start >= self.squares.len() {
