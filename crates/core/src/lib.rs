@@ -1,5 +1,5 @@
 pub use cell::Cell;
-pub use grid::Direction;
+pub use grid::{Direction, MAX_GRID_DIMENSION};
 pub use wordsearch::Wordsearch;
 
 pub mod cell;

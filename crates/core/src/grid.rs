@@ -7,7 +7,7 @@ use rand::Rng;
 use std::fmt::Write;
 use strum::EnumIter;
 
-const MAX_GRID_DIMENSION: usize = 256;
+pub const MAX_GRID_DIMENSION: usize = 256;
 
 #[derive(PartialEq, Eq, Debug)]
 pub(crate) enum AddWordError {
