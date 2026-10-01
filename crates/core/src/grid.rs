@@ -86,7 +86,7 @@ impl fmt::Display for GridSizeError {
             ),
             Self::DimensionTooLarge { width, height } => write!(
                 f,
-                "Width and height must be less than {MAX_GRID_DIMENSION}, got width: {width}, height: {height}."
+                "Width and height must be no more than {MAX_GRID_DIMENSION}, got width: {width}, height: {height}."
             ),
         }
     }
