@@ -1,9 +1,17 @@
 [package]
 name = "wordsearch-wasm"
-version = "0.1.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+js-sys = "0.3.106"
+serde = { version = "1.0.229", features = ["derive"] }
+serde-wasm-bindgen = "0.6.5"
+wasm-bindgen = "0.2.129"
+wordsearch-core = { path = "../core" }
 
 [lints]
 workspace = true
