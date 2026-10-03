@@ -13,7 +13,7 @@ struct Request {
     seed: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug, PartialEq, Eq)]
 struct CellOutput {
     letter: String,
     kind: &'static str,
@@ -201,4 +201,139 @@ fn parse_cell(cell: Cell) -> CellOutput {
     }
 }
 
-// TODO write tests
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn checked_dimension_handles_valid_dimension() {
+        let input: f64 = 5.0;
+        let output: usize = 5;
+        assert_eq!(checked_dimension(input), Ok(output));
+    }
+
+    #[test]
+    fn checked_dimension_errors_for_non_finite() {
+        assert_eq!(checked_dimension(f64::NAN), Err(DimensionError::NotFinite));
+    }
+
+    #[test]
+    fn checked_dimension_errors_for_non_whole_number() {
+        assert_eq!(checked_dimension(3.5), Err(DimensionError::NotWhole));
+    }
+
+    #[test]
+    fn checked_dimension_errors_for_negative_value() {
+        assert_eq!(checked_dimension(-1.0), Err(DimensionError::OutOfRange));
+    }
+
+    #[test]
+    fn checked_dimension_errors_for_zero_value() {
+        assert_eq!(checked_dimension(0.0), Err(DimensionError::OutOfRange));
+    }
+
+    #[test]
+    fn checked_dimension_errors_for_too_large_value() {
+        let input = (MAX_GRID_DIMENSION as f64) + 1.0;
+        assert_eq!(checked_dimension(input), Err(DimensionError::OutOfRange));
+    }
+
+    #[test]
+    fn checked_dimension_passes_lowest_valid_value() {
+        assert_eq!(checked_dimension(1.0), Ok(1));
+    }
+
+    #[test]
+    fn checked_dimension_passes_max_grid_dimension() {
+        assert_eq!(
+            checked_dimension(MAX_GRID_DIMENSION as f64),
+            Ok(MAX_GRID_DIMENSION)
+        );
+    }
+
+    #[test]
+    fn parse_supported_directions() {
+        let cases = [
+            ("right", Direction::Right),
+            ("down", Direction::Down),
+            ("up", Direction::Up),
+            ("left", Direction::Left),
+            ("right-down", Direction::RightDown),
+            ("right-up", Direction::RightUp),
+            ("left-down", Direction::LeftDown),
+            ("left-up", Direction::LeftUp),
+        ];
+
+        for (input, expected) in cases {
+            assert_eq!(parse_direction(input), Ok(expected), "input: {input:?}");
+        }
+    }
+
+    #[test]
+    fn rejects_invalid_directions() {
+        let cases = ["sideways", "foobar", "Right", "RIGHT", "rightDown"];
+
+        for input in cases {
+            assert_eq!(
+                parse_direction(input),
+                Err(DirectionError {
+                    direction: input.to_string()
+                })
+            );
+        }
+    }
+
+    #[test]
+    fn checked_directions_passes_valid_directions() {
+        let input: Vec<String> = vec![
+            "right".to_string(),
+            "right-down".to_string(),
+            "left-up".to_string(),
+        ];
+
+        let expected = vec![Direction::Right, Direction::RightDown, Direction::LeftUp];
+
+        assert_eq!(checked_directions(input), Ok(expected));
+    }
+
+    #[test]
+    fn rejects_invalid_directions_in_list() {
+        let input: Vec<String> = vec![
+            "right".to_string(),
+            "right-down".to_string(),
+            "sideways".to_string(),
+            "left-up".to_string(),
+        ];
+
+        assert_eq!(
+            checked_directions(input),
+            Err(DirectionError {
+                direction: "sideways".to_string()
+            })
+        );
+    }
+
+    #[test]
+    fn parses_cells_to_output_format() {
+        let cases = [
+            (
+                Cell::new('a', CellKind::Word),
+                CellOutput {
+                    letter: "a".to_string(),
+                    kind: "word",
+                },
+            ),
+            (
+                Cell::new('b', CellKind::Filler),
+                CellOutput {
+                    letter: "b".to_string(),
+                    kind: "filler",
+                },
+            ),
+        ];
+
+        for (input, expected) in cases {
+            assert_eq!(parse_cell(input), expected);
+        }
+    }
+}
