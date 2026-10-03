@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Wordsearch smoke test</title>
+<pre id="result">Loading...</pre>
+
+<script type="module">
+  import init, { generate } from '../pkg/wordsearch_wasm.js';
+  const result = document.querySelector('#result');
+  try {
+    await init();
+    const puzzle = generate({
+      words: ['CAT'],
+      directions: ['right'],
+      width: 8,
+      height: 8,
+      seed: '42',
+    });
+
+    let puzzleString = "";
+
+    for (let i = 0; i < puzzle.height; i++) {
+      let letters = puzzle.cells.slice(i * puzzle.width, (i+1) * puzzle.width).map(c => c.letter);
+      puzzleString += letters.join(" ") + "\n";
+    }
+
+    puzzleString += "\n\n";
+    puzzleString += puzzle.words.join("\n");
+
+    result.textContent = puzzleString;
+
+    console.log(puzzle);
+  } catch (error) {
+    result.textContent = String(error);
+  }
+</script>
