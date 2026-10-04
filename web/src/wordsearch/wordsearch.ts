@@ -29,8 +29,5 @@ export interface Puzzle {
 
 export function generateWordsearch(request: WordsearchRequest): Puzzle {
   let puzzle = generate(request);
-
-  console.log(puzzle);
-
   return puzzle as Puzzle;
 }
