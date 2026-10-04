@@ -11,7 +11,7 @@ export const directions = [
 
 export type Direction = (typeof directions)[number];
 
-export const directionLabel: Record<Direction, String> = {
+export const directionLabel: Record<Direction, string> = {
   "right": "Right",
   "left": "Left",
   "up": "Up",
