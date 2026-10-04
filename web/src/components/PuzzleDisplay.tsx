@@ -8,8 +8,13 @@ export function PuzzleDisplay({ puzzle }: PuzzleDisplayProps) {
   const rows = Array.from({ length: puzzle.height }, (_, i) => i);
 
   return (
-    <div>
-      {rows.map(i => <pre>{puzzle.cells.slice(i * puzzle.width, (i+1) * puzzle.width).map(cell => cell.letter).join(" ")}</pre>)}
-    </div>
+    <>
+      <div>
+        {rows.map(i => <pre key={i}>{puzzle.cells.slice(i * puzzle.width, (i+1) * puzzle.width).map(cell => cell.letter).join(" ")}</pre>)}
+      </div>
+      <div>
+        {puzzle.words.map(word => <div key={word}>{word}</div>)}
+      </div>
+    </>
   )
 }
