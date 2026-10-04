@@ -8,7 +8,9 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-json
+        exclude: '^web/tsconfig(\.[^/]+)?\.json$'
       - id: pretty-format-json
+        exclude: '^web/tsconfig(\.[^/]+)?\.json$'
         args: [--autofix, --indent, "2"]
       # - id: no-commit-to-branch
       #   args: [--branch, main]
