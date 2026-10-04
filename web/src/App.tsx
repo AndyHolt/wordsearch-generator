@@ -16,18 +16,21 @@ function App() {
 
   return (
     <>
-      Hello Wordsearch
-      <WordList words={words} addWord={(word) => setWords((previous) => [ ...previous, word ])} />
-      <GridSizeControl gridSize={gridSize} updateGridSize={(newGridSize) => setGridSize(newGridSize)} />
-      <DirectionsControl selectedDirections={directions} toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))} />
-      <button onClick={() => setPuzzle(generateWordsearch({
-        words,
-        directions,
-        width: gridSize.width,
-        height: gridSize.height,
-        seed: "42",
-      }))}>Generate</button>
-      { puzzle && <PuzzleDisplay puzzle={puzzle} />}
+      <section className="puzzle-controls screen-only">
+        <h1>Hello Wordsearch</h1>
+        <WordList words={words} addWord={(word) => setWords((previous) => [ ...previous, word ])} />
+        <GridSizeControl gridSize={gridSize} updateGridSize={(newGridSize) => setGridSize(newGridSize)} />
+        <DirectionsControl selectedDirections={directions} toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))} />
+        <button onClick={() => setPuzzle(generateWordsearch({
+          words,
+          directions,
+          width: gridSize.width,
+          height: gridSize.height,
+          seed: "42",
+        }))}>Generate</button>
+        <button disabled={!puzzle} onClick={() => window.print()}>Print</button>
+      </section>
+      { puzzle && <section className="puzzle-display"><PuzzleDisplay puzzle={puzzle} /> </section>}
     </>
   )
 }

@@ -1,0 +1,18 @@
+@media print {
+  .screen-only {
+    display: none;
+  }
+
+  .puzzle-display {
+    color: black;
+    background: white;
+  }
+
+  .puzzle-grid {
+    break-inside: avoid;
+  }
+
+  @page {
+    margin: 15mm;
+  }
+}

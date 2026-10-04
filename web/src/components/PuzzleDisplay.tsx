@@ -9,7 +9,7 @@ export function PuzzleDisplay({ puzzle }: PuzzleDisplayProps) {
 
   return (
     <>
-      <div>
+      <div className="puzzle-grid">
         {rows.map(i => <pre key={i}>{puzzle.cells.slice(i * puzzle.width, (i+1) * puzzle.width).map(cell => cell.letter).join(" ")}</pre>)}
       </div>
       <div>
