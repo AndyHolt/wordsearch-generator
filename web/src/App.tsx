@@ -16,8 +16,10 @@ function App() {
 
   return (
     <>
-      <section className="puzzle-controls screen-only">
+      <header className="screen-only">
         <h1>Hello Wordsearch</h1>
+      </header>
+      <section className="puzzle-controls screen-only">
         <WordList words={words} addWord={(word) => setWords((previous) => [ ...previous, word ])} />
         <GridSizeControl gridSize={gridSize} updateGridSize={(newGridSize) => setGridSize(newGridSize)} />
         <DirectionsControl selectedDirections={directions} toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))} />
