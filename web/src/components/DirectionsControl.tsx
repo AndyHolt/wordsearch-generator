@@ -22,12 +22,12 @@ export function DirectionsControl({ selectedDirections, toggleDirection }: Direc
         />
       ))}
     </>
-  )
+  );
 }
 
 interface DirectionCheckboxProps {
   direction: Direction;
-  state: boolean,
+  state: boolean;
   toggle: (direction: Direction) => void;
 }
 
@@ -37,5 +37,5 @@ function DirectionCheckbox({ direction, state, toggle }: DirectionCheckboxProps)
       <input type="checkbox" checked={state} onChange={() => toggle(direction)} id={direction} />
       <label htmlFor={direction}>{directionLabel[direction]}</label>
     </div>
-  )
+  );
 }

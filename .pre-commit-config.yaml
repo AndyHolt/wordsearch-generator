@@ -10,7 +10,7 @@ repos:
       - id: check-json
         exclude: '^web/tsconfig(\.[^/]+)?\.json$'
       - id: pretty-format-json
-        exclude: '^web/tsconfig(\.[^/]+)?\.json$'
+        exclude: '^web/'
         args: [--autofix, --indent, "2", --no-sort-keys]
       # - id: no-commit-to-branch
       #   args: [--branch, main]

@@ -27,8 +27,22 @@ export function GridSizeControl({ gridSize, updateGridSize }: GridSizeControlPro
   return (
     <>
       <div>Grid size:</div>
-      <div>Width: <input type="number" value={gridSize.width} onChange={(event) => updateWidth(event.target.valueAsNumber)} /></div>
-      <div>Height: <input type="number" value={gridSize.height} onChange={(event) => updateHeight(event.target.valueAsNumber)} /></div>
+      <div>
+        Width:{" "}
+        <input
+          type="number"
+          value={gridSize.width}
+          onChange={(event) => updateWidth(event.target.valueAsNumber)}
+        />
+      </div>
+      <div>
+        Height:{" "}
+        <input
+          type="number"
+          value={gridSize.height}
+          onChange={(event) => updateHeight(event.target.valueAsNumber)}
+        />
+      </div>
     </>
-  )
+  );
 }

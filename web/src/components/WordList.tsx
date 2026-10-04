@@ -20,7 +20,9 @@ export function WordList({ words, addWord }: WordListProps) {
     <>
       <div>
         <ol>
-          {words.map((word, idx) => (<li key={idx}>{word}</li>))}
+          {words.map((word, idx) => (
+            <li key={idx}>{word}</li>
+          ))}
         </ol>
       </div>
       <div>
@@ -28,5 +30,5 @@ export function WordList({ words, addWord }: WordListProps) {
         <button onClick={submitWord}>Add word</button>
       </div>
     </>
-  )
+  );
 }

@@ -1,5 +1,5 @@
-import './App.css'
-import { WordSearchGenerator } from './components/WordSearchGenerator';
+import "./App.css";
+import { WordSearchGenerator } from "./components/WordSearchGenerator";
 
 function App() {
   return (
@@ -11,7 +11,7 @@ function App() {
         <WordSearchGenerator />
       </main>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
