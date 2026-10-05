@@ -1,4 +1,4 @@
-import type { GridSize } from "../wordsearch/grid";
+import type { GridSize } from "@/wordsearch/grid";
 
 export interface GridSizeControlProps {
   gridSize: GridSize;

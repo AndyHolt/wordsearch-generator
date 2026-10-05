@@ -1,5 +1,5 @@
-import init, { generate } from "../generated/wordsearch/wordsearch_wasm";
-import wasmUrl from "../generated/wordsearch/wordsearch_wasm_bg.wasm?url";
+import init, { generate } from "@/generated/wordsearch/wordsearch_wasm";
+import wasmUrl from "@/generated/wordsearch/wordsearch_wasm_bg.wasm?url";
 import type { Direction } from "./directions";
 
 await init({ module_or_path: wasmUrl });

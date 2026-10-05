@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { WordList } from "./WordList";
-import { DEFAULT_GRID_SIZE, type GridSize } from "../wordsearch/grid";
-import { GridSizeControl } from "./GridSizeControl";
-import { DEFAULT_DIRECTIONS, toggleDirection, type Direction } from "../wordsearch/directions";
-import { DirectionsControl } from "./DirectionsControl";
-import { generateWordsearch, type Puzzle } from "../wordsearch/wordsearch";
-import { PuzzleDisplay } from "./PuzzleDisplay";
+import { WordList } from "@/components/WordList";
+import { DEFAULT_GRID_SIZE, type GridSize } from "@/wordsearch/grid";
+import { GridSizeControl } from "@/components/GridSizeControl";
+import { DEFAULT_DIRECTIONS, toggleDirection, type Direction } from "@/wordsearch/directions";
+import { DirectionsControl } from "@/components/DirectionsControl";
+import { generateWordsearch, type Puzzle } from "@/wordsearch/wordsearch";
+import { PuzzleDisplay } from "@/components/PuzzleDisplay";
 
 export function WordSearchGenerator() {
   const [words, setWords] = useState<string[]>([]);

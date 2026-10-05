@@ -1,4 +1,4 @@
-import { directionLabel, directions, type Direction } from "../wordsearch/directions";
+import { directionLabel, directions, type Direction } from "@/wordsearch/directions";
 
 export interface DirectionsControlProps {
   selectedDirections: Direction[];

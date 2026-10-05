@@ -1,4 +1,4 @@
-import type { Puzzle } from "../wordsearch/wordsearch";
+import type { Puzzle } from "@/wordsearch/wordsearch";
 
 export interface PuzzleDisplayProps {
   puzzle: Puzzle;
