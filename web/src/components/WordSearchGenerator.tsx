@@ -6,6 +6,7 @@ import { DEFAULT_DIRECTIONS, toggleDirection, type Direction } from "@/wordsearc
 import { DirectionsControl } from "@/components/DirectionsControl";
 import { generateWordsearch, type Puzzle } from "@/wordsearch/wordsearch";
 import { PuzzleDisplay } from "@/components/PuzzleDisplay";
+import { Button } from "@/components/ui/button";
 
 export function WordSearchGenerator() {
   const [words, setWords] = useState<string[]>([]);
@@ -25,7 +26,7 @@ export function WordSearchGenerator() {
           selectedDirections={directions}
           toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))}
         />
-        <button
+        <Button
           onClick={() =>
             setPuzzle(
               generateWordsearch({
@@ -39,10 +40,10 @@ export function WordSearchGenerator() {
           }
         >
           Generate
-        </button>
-        <button disabled={!puzzle} onClick={() => window.print()}>
+        </Button>
+        <Button disabled={!puzzle} onClick={() => window.print()}>
           Print
-        </button>
+        </Button>
       </section>
       {puzzle && (
         <section className="puzzle-display">
