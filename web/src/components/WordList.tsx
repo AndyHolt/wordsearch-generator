@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field } from "@/components/ui/field";
+import { Field, FieldLegend, FieldSet } from "@/components/ui/field";
 
 export interface WordListProps {
   words: string[];
@@ -20,22 +20,25 @@ export function WordList({ words, addWord }: WordListProps) {
   }
 
   return (
-    <>
-      <div>
-        <ol>
-          {words.map((word, idx) => (
-            <li key={idx}>{word}</li>
-          ))}
-        </ol>
-      </div>
-      <Field orientation="horizontal">
-        <Input
-          value={newWord}
-          onChange={(event) => setNewWord(event.target.value)}
-          placeholder="Add word..."
-        />
-        <Button onClick={submitWord}>Add word</Button>
-      </Field>
-    </>
+    <form action={submitWord}>
+      <FieldSet>
+        <FieldLegend>Words</FieldLegend>
+        <div>
+          <ol>
+            {words.map((word, idx) => (
+              <li key={idx}>{word}</li>
+            ))}
+          </ol>
+        </div>
+        <Field orientation="horizontal">
+          <Input
+            value={newWord}
+            onChange={(event) => setNewWord(event.target.value)}
+            placeholder="Add word..."
+          />
+          <Button type="submit">Add word</Button>
+        </Field>
+      </FieldSet>
+    </form>
   );
 }
