@@ -1,4 +1,6 @@
 import type { GridSize } from "@/wordsearch/grid";
+import { Input } from "@/components/ui/input";
+import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 
 export interface GridSizeControlProps {
   gridSize: GridSize;
@@ -25,24 +27,30 @@ export function GridSizeControl({ gridSize, updateGridSize }: GridSizeControlPro
   }
 
   return (
-    <>
-      <div>Grid size:</div>
-      <div>
-        Width:{" "}
-        <input
-          type="number"
-          value={gridSize.width}
-          onChange={(event) => updateWidth(event.target.valueAsNumber)}
-        />
-      </div>
-      <div>
-        Height:{" "}
-        <input
-          type="number"
-          value={gridSize.height}
-          onChange={(event) => updateHeight(event.target.valueAsNumber)}
-        />
-      </div>
-    </>
+    <FieldSet>
+      <FieldLegend>Grid size</FieldLegend>
+      <FieldGroup>
+        <div className="grid grid-cols-2 gap-4">
+          <Field>
+            <FieldLabel htmlFor="grid-size-control-width-input">Width</FieldLabel>
+            <Input
+              id="grid-size-control-width-input"
+              type="number"
+              value={gridSize.width}
+              onChange={(event) => updateWidth(event.target.valueAsNumber)}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="grid-size-control-height-input">Height</FieldLabel>
+            <Input
+              id="grid-size-control-height-input"
+              type="number"
+              value={gridSize.height}
+              onChange={(event) => updateHeight(event.target.valueAsNumber)}
+            />
+          </Field>
+        </div>
+      </FieldGroup>
+    </FieldSet>
   );
 }
