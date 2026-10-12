@@ -1,4 +1,6 @@
 import { directionLabel, directions, type Direction } from "@/wordsearch/directions";
+import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Checkbox } from "./ui/checkbox";
 
 export interface DirectionsControlProps {
   selectedDirections: Direction[];
@@ -11,31 +13,18 @@ export function DirectionsControl({ selectedDirections, toggleDirection }: Direc
   }
 
   return (
-    <>
-      <div>Directions:</div>
-      {directions.map((direction, idx) => (
-        <DirectionCheckbox
-          key={idx}
-          direction={direction}
-          state={directionState(direction)}
-          toggle={toggleDirection}
-        />
+    <FieldSet>
+      <FieldLegend>Directions</FieldLegend>
+      {directions.map((direction) => (
+        <Field orientation="horizontal" key={direction}>
+          <Checkbox
+            id={direction}
+            checked={directionState(direction)}
+            onCheckedChange={() => toggleDirection(direction)}
+          />
+          <FieldLabel htmlFor={direction}>{directionLabel[direction]}</FieldLabel>
+        </Field>
       ))}
-    </>
-  );
-}
-
-interface DirectionCheckboxProps {
-  direction: Direction;
-  state: boolean;
-  toggle: (direction: Direction) => void;
-}
-
-function DirectionCheckbox({ direction, state, toggle }: DirectionCheckboxProps) {
-  return (
-    <div>
-      <input type="checkbox" checked={state} onChange={() => toggle(direction)} id={direction} />
-      <label htmlFor={direction}>{directionLabel[direction]}</label>
-    </div>
+    </FieldSet>
   );
 }
