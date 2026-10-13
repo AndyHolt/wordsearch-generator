@@ -1,4 +1,4 @@
-import type { GridSize } from "@/wordsearch/grid";
+import { isValidDimension, MAX_GRID_DIMENSION, type GridSize } from "@/wordsearch/grid";
 import { Input } from "@/components/ui/input";
 import {
   Field,
@@ -8,8 +8,6 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-
-const MAX_GRID_DIMENSION = 256;
 
 export interface GridSizeControlProps {
   gridSize: GridSize;
@@ -35,8 +33,8 @@ export function GridSizeControl({ gridSize, updateGridSize }: GridSizeControlPro
     });
   }
 
-  const widthInvalid = gridSize.width < 1 || gridSize.width > MAX_GRID_DIMENSION;
-  const heightInvalid = gridSize.height < 1 || gridSize.height > MAX_GRID_DIMENSION;
+  const widthInvalid = !isValidDimension(gridSize.width);
+  const heightInvalid = !isValidDimension(gridSize.height);
 
   return (
     <FieldSet>
