@@ -37,7 +37,7 @@ export function GridSizeControl({ gridSize, updateGridSize }: GridSizeControlPro
   const heightInvalid = !isValidDimension(gridSize.height);
 
   return (
-    <FieldSet>
+    <FieldSet className="mb-4">
       <FieldLegend>Grid size</FieldLegend>
       <FieldGroup>
         <div className="grid grid-cols-2 gap-4">

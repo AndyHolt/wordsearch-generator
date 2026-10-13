@@ -8,7 +8,7 @@ export function PuzzleDisplay({ puzzle }: PuzzleDisplayProps) {
   const rows = Array.from({ length: puzzle.height }, (_, i) => i);
 
   return (
-    <>
+    <div className="flex gap-8 justify-center">
       <div className="puzzle-grid">
         {rows.map((i) => (
           <pre key={i}>
@@ -24,6 +24,6 @@ export function PuzzleDisplay({ puzzle }: PuzzleDisplayProps) {
           <div key={word}>{word}</div>
         ))}
       </div>
-    </>
+    </div>
   );
 }

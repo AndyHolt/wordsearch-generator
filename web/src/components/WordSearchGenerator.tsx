@@ -22,7 +22,7 @@ export function WordSearchGenerator() {
 
   return (
     <>
-      <section className="puzzle-controls screen-only">
+      <section className="puzzle-controls screen-only px-4 max-w-md mx-auto">
         <WordList words={words} addWord={(word) => setWords((previous) => [...previous, word])} />
         <GridSizeControl
           gridSize={gridSize}
@@ -32,28 +32,30 @@ export function WordSearchGenerator() {
           selectedDirections={directions}
           toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))}
         />
-        <Button
-          disabled={!canGenerate}
-          onClick={() =>
-            setPuzzle(
-              generateWordsearch({
-                words,
-                directions,
-                width: gridSize.width,
-                height: gridSize.height,
-                seed: "42",
-              }),
-            )
-          }
-        >
-          Generate
-        </Button>
-        <Button disabled={!puzzle} onClick={() => window.print()}>
-          Print
-        </Button>
+        <div className="flex gap-x-2 justify-center">
+          <Button
+            disabled={!canGenerate}
+            onClick={() =>
+              setPuzzle(
+                generateWordsearch({
+                  words,
+                  directions,
+                  width: gridSize.width,
+                  height: gridSize.height,
+                  seed: "42",
+                }),
+              )
+            }
+          >
+            Generate
+          </Button>
+          <Button disabled={!puzzle} onClick={() => window.print()}>
+            Print
+          </Button>
+        </div>
       </section>
       {puzzle && (
-        <section className="puzzle-display">
+        <section className="puzzle-display px-4 my-8">
           <PuzzleDisplay puzzle={puzzle} />{" "}
         </section>
       )}

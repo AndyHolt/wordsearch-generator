@@ -16,18 +16,20 @@ export function DirectionsControl({ selectedDirections, toggleDirection }: Direc
   const emptyDirections = selectedDirections.length == 0;
 
   return (
-    <FieldSet>
+    <FieldSet className="mb-4 gap-y-2">
       <FieldLegend className={cn(emptyDirections && "text-destructive")}>Directions</FieldLegend>
-      {directions.map((direction) => (
-        <Field orientation="horizontal" key={direction}>
-          <Checkbox
-            id={direction}
-            checked={directionState(direction)}
-            onCheckedChange={() => toggleDirection(direction)}
-          />
-          <FieldLabel htmlFor={direction}>{directionLabel[direction]}</FieldLabel>
-        </Field>
-      ))}
+      <div className="grid grid-flow-col grid-rows-4 gap-x-4 gap-y-1 justify-around">
+        {directions.map((direction) => (
+          <Field orientation="horizontal" key={direction}>
+            <Checkbox
+              id={direction}
+              checked={directionState(direction)}
+              onCheckedChange={() => toggleDirection(direction)}
+            />
+            <FieldLabel htmlFor={direction}>{directionLabel[direction]}</FieldLabel>
+          </Field>
+        ))}
+      </div>
       {emptyDirections && <FieldError>At least one direction must be selected</FieldError>}
     </FieldSet>
   );

@@ -24,14 +24,15 @@ export function WordList({ words, addWord }: WordListProps) {
   }
 
   return (
-    <form action={submitWord}>
-      <FieldSet>
+    <form action={submitWord} className="mb-4">
+      <FieldSet className="gap-y-2">
         <FieldLegend>Words</FieldLegend>
         <div>
           <ol>
             {words.map((word, idx) => (
               <li key={idx}>{word}</li>
             ))}
+            {words.length == 0 && <li className="italic text-gray-500">No words yet</li>}
           </ol>
         </div>
         <Field data-invalid={isDuplicate} className="gap-y-1">
