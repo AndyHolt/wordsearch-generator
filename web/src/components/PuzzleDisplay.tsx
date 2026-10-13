@@ -5,18 +5,19 @@ export interface PuzzleDisplayProps {
 }
 
 export function PuzzleDisplay({ puzzle }: PuzzleDisplayProps) {
-  const rows = Array.from({ length: puzzle.height }, (_, i) => i);
-
   return (
-    <div className="flex gap-8 justify-center">
-      <div className="puzzle-grid">
-        {rows.map((i) => (
-          <pre key={i}>
-            {puzzle.cells
-              .slice(i * puzzle.width, (i + 1) * puzzle.width)
-              .map((cell) => cell.letter)
-              .join(" ")}
-          </pre>
+    <div className="flex gap-8 justify-center font-puzzle">
+      <div
+        className="puzzle-grid grid"
+        style={{
+          gridTemplateColumns: `repeat(${puzzle.width}, 1.5rem)`,
+          gridAutoRows: "1.5rem",
+        }}
+      >
+        {puzzle.cells.map((cell, idx) => (
+          <div key={idx} className="grid place-items-center leading-none">
+            {cell.letter}
+          </div>
         ))}
       </div>
       <div>
