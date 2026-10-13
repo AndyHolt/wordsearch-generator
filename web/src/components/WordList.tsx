@@ -42,7 +42,7 @@ export function WordList({ words, addWord }: WordListProps) {
               placeholder="Add word..."
               aria-invalid={isDuplicate}
             />
-            <Button type="submit" disabled={isEmpty}>
+            <Button type="submit" disabled={isEmpty || isDuplicate}>
               Add word
             </Button>
           </div>
