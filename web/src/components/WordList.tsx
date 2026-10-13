@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Field, FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
 
 export interface WordListProps {
   words: string[];
@@ -11,15 +11,17 @@ export interface WordListProps {
 export function WordList({ words, addWord }: WordListProps) {
   const [newWord, setNewWord] = useState("");
 
-  function submitWord() {
-    let word = newWord.trim();
-    if (!word) return;
+  const isEmpty = newWord.trim().length == 0;
+  const isDuplicate = words
+    .map((w) => w.trim().toLocaleLowerCase())
+    .includes(newWord.trim().toLocaleLowerCase());
 
-    addWord(word);
+  function submitWord() {
+    if (isEmpty || isDuplicate) return;
+
+    addWord(newWord.trim());
     setNewWord("");
   }
-
-  const isEmpty = newWord.trim().length == 0;
 
   return (
     <form action={submitWord}>
@@ -32,15 +34,19 @@ export function WordList({ words, addWord }: WordListProps) {
             ))}
           </ol>
         </div>
-        <Field orientation="horizontal">
-          <Input
-            value={newWord}
-            onChange={(event) => setNewWord(event.target.value)}
-            placeholder="Add word..."
-          />
-          <Button type="submit" disabled={isEmpty}>
-            Add word
-          </Button>
+        <Field data-invalid={isDuplicate} className="gap-y-1">
+          <div className="flex gap-x-2">
+            <Input
+              value={newWord}
+              onChange={(event) => setNewWord(event.target.value)}
+              placeholder="Add word..."
+              aria-invalid={isDuplicate}
+            />
+            <Button type="submit" disabled={isEmpty}>
+              Add word
+            </Button>
+          </div>
+          {isDuplicate && <FieldError>Duplicate words are not allowed</FieldError>}
         </Field>
       </FieldSet>
     </form>
