@@ -19,6 +19,8 @@ export function WordList({ words, addWord }: WordListProps) {
     setNewWord("");
   }
 
+  const isEmpty = newWord.trim().length == 0;
+
   return (
     <form action={submitWord}>
       <FieldSet>
@@ -36,7 +38,9 @@ export function WordList({ words, addWord }: WordListProps) {
             onChange={(event) => setNewWord(event.target.value)}
             placeholder="Add word..."
           />
-          <Button type="submit">Add word</Button>
+          <Button type="submit" disabled={isEmpty}>
+            Add word
+          </Button>
         </Field>
       </FieldSet>
     </form>
