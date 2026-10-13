@@ -5,7 +5,9 @@ function App() {
   return (
     <>
       <header className="screen-only">
-        <h1>Hello Wordsearch</h1>
+        <div className="flex justify-center items-center">
+          <h1 className="text-2xl font-bold tracking-tight m-4">Wordsearch Generator</h1>
+        </div>
       </header>
       <main>
         <WordSearchGenerator />
