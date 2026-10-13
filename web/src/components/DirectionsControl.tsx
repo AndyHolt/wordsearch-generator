@@ -1,6 +1,7 @@
 import { directionLabel, directions, type Direction } from "@/wordsearch/directions";
-import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
-import { Checkbox } from "./ui/checkbox";
+import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 
 export interface DirectionsControlProps {
   selectedDirections: Direction[];
@@ -12,9 +13,11 @@ export function DirectionsControl({ selectedDirections, toggleDirection }: Direc
     return selectedDirections.includes(direction);
   }
 
+  const emptyDirections = selectedDirections.length == 0;
+
   return (
     <FieldSet>
-      <FieldLegend>Directions</FieldLegend>
+      <FieldLegend className={cn(emptyDirections && "text-destructive")}>Directions</FieldLegend>
       {directions.map((direction) => (
         <Field orientation="horizontal" key={direction}>
           <Checkbox
@@ -25,6 +28,7 @@ export function DirectionsControl({ selectedDirections, toggleDirection }: Direc
           <FieldLabel htmlFor={direction}>{directionLabel[direction]}</FieldLabel>
         </Field>
       ))}
+      {emptyDirections && <FieldError>At least one direction must be selected</FieldError>}
     </FieldSet>
   );
 }
