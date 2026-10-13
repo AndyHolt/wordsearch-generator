@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { WordList } from "@/components/WordList";
-import { DEFAULT_GRID_SIZE, type GridSize } from "@/wordsearch/grid";
+import { DEFAULT_GRID_SIZE, isValidDimension, type GridSize } from "@/wordsearch/grid";
 import { GridSizeControl } from "@/components/GridSizeControl";
 import { DEFAULT_DIRECTIONS, toggleDirection, type Direction } from "@/wordsearch/directions";
 import { DirectionsControl } from "@/components/DirectionsControl";
@@ -13,6 +13,12 @@ export function WordSearchGenerator() {
   const [gridSize, setGridSize] = useState<GridSize>(DEFAULT_GRID_SIZE);
   const [directions, setDirections] = useState<Direction[]>(DEFAULT_DIRECTIONS);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
+
+  const canGenerate =
+    words.length > 0 &&
+    isValidDimension(gridSize.width) &&
+    isValidDimension(gridSize.height) &&
+    directions.length > 0;
 
   return (
     <>
@@ -27,6 +33,7 @@ export function WordSearchGenerator() {
           toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))}
         />
         <Button
+          disabled={!canGenerate}
           onClick={() =>
             setPuzzle(
               generateWordsearch({
