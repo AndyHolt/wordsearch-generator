@@ -7,12 +7,15 @@ import { DirectionsControl } from "@/components/DirectionsControl";
 import { generateWordsearch, type Puzzle } from "@/wordsearch/wordsearch";
 import { PuzzleDisplay } from "@/components/PuzzleDisplay";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_DISPLAY_CASE, type DisplayCase } from "@/wordsearch/display";
+import { DisplayControls } from "@/components/DisplayControls";
 
 export function WordSearchGenerator() {
   const [words, setWords] = useState<string[]>([]);
   const [gridSize, setGridSize] = useState<GridSize>(DEFAULT_GRID_SIZE);
   const [directions, setDirections] = useState<Direction[]>(DEFAULT_DIRECTIONS);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
+  const [displayCase, setDisplayCase] = useState<DisplayCase>(DEFAULT_DISPLAY_CASE);
 
   const canGenerate =
     words.length > 0 &&
@@ -32,6 +35,7 @@ export function WordSearchGenerator() {
           selectedDirections={directions}
           toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))}
         />
+        <DisplayControls displayCase={displayCase} setDisplayCase={setDisplayCase} />
         <div className="flex gap-x-2 justify-center">
           <Button
             disabled={!canGenerate}
@@ -56,7 +60,7 @@ export function WordSearchGenerator() {
       </section>
       {puzzle && (
         <section className="puzzle-display px-4 my-8">
-          <PuzzleDisplay puzzle={puzzle} />{" "}
+          <PuzzleDisplay puzzle={puzzle} displayCase={displayCase} />
         </section>
       )}
     </>
