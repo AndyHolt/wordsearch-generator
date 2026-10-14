@@ -26,7 +26,7 @@ export function WordSearchGenerator() {
   return (
     <>
       <section className="puzzle-controls screen-only px-4 max-w-md mx-auto">
-        <WordList words={words} addWord={(word) => setWords((previous) => [...previous, word])} />
+        <WordList words={words} setWords={setWords} />
         <GridSizeControl
           gridSize={gridSize}
           updateGridSize={(newGridSize) => setGridSize(newGridSize)}
