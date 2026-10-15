@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Sortable, SortableContent, SortableItem } from "@/components/ui/sortable";
-import { GripVertical } from "lucide-react";
+import { GripVertical, Trash } from "lucide-react";
 
 export interface WordListProps {
   words: string[];
@@ -25,6 +25,12 @@ export function WordList({ words, setWords }: WordListProps) {
     setNewWord("");
   }
 
+  function deleteWord(word: string) {
+    console.log("In deleteWord handler");
+    if (!words.includes(word)) return;
+    setWords(words.filter((w) => w != word));
+  }
+
   return (
     <form action={submitWord} className="mb-4">
       <FieldSet className="gap-y-2">
@@ -43,6 +49,19 @@ export function WordList({ words, setWords }: WordListProps) {
                 >
                   <GripVertical className="size-4" />
                   <span className="flex-1">{word}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="hover:text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40"
+
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    onClick={() => deleteWord(word)}
+                  >
+                    <Trash />
+                  </Button>
                 </SortableItem>
               ))}
             </SortableContent>
