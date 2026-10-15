@@ -1,0 +1,30 @@
+.layout {
+  display: grid;
+  gap: 1.5rem;
+  justify-content: center;
+}
+
+.grid {
+  grid-area: puzzle;
+}
+.wordList {
+  grid-area: words;
+}
+
+.layout[data-position="above"] {
+  grid-template-areas: "words" "puzzle";
+}
+
+.layout[data-position="below"] {
+  grid-template-areas: "puzzle" "words";
+}
+
+.layout[data-position="left"] {
+  grid-template-areas: "words puzzle";
+  grid-template-columns: auto auto;
+}
+
+.layout[data-position="right"] {
+  grid-template-areas: "puzzle words";
+  grid-template-columns: auto auto;
+}

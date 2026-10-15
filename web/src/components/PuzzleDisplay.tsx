@@ -1,16 +1,18 @@
-import { formatDisplayCase, type DisplayCase } from "@/wordsearch/display";
+import { formatDisplayCase, type DisplayCase, type WordListPosition } from "@/wordsearch/display";
 import type { Puzzle } from "@/wordsearch/wordsearch";
+import styles from "./PuzzleDisplay.module.css";
 
 export interface PuzzleDisplayProps {
   puzzle: Puzzle;
   displayCase: DisplayCase;
+  wordListPosition: WordListPosition;
 }
 
-export function PuzzleDisplay({ puzzle, displayCase }: PuzzleDisplayProps) {
+export function PuzzleDisplay({ puzzle, displayCase, wordListPosition }: PuzzleDisplayProps) {
   return (
-    <div className="flex gap-8 justify-center font-puzzle">
+    <div className={`${styles.layout} font-puzzle`} data-position={wordListPosition}>
       <div
-        className="puzzle-grid grid"
+        className={`${styles.grid} puzzle-grid grid`}
         style={{
           gridTemplateColumns: `repeat(${puzzle.width}, 1.5rem)`,
           gridAutoRows: "1.5rem",
@@ -22,7 +24,7 @@ export function PuzzleDisplay({ puzzle, displayCase }: PuzzleDisplayProps) {
           </div>
         ))}
       </div>
-      <div>
+      <div className={`${styles.wordList} puzzle-words`}>
         {puzzle.words.map((word) => (
           <div key={word}>{word}</div>
         ))}

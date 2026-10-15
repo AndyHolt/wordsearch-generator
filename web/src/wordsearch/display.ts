@@ -14,3 +14,7 @@ export function formatDisplayCase(str: string, displayCase: DisplayCase): string
     }
   }
 }
+
+export type WordListPosition = "above" | "below" | "left" | "right";
+
+export const DEFAULT_WORD_LIST_POSITION: WordListPosition = "right";

@@ -1,14 +1,21 @@
-import type { DisplayCase } from "@/wordsearch/display";
-import { Field, FieldLabel } from "@/components//ui/field";
+import type { DisplayCase, WordListPosition } from "@/wordsearch/display";
+import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components//ui/field";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export interface DisplayControlsProps {
   displayCase: DisplayCase;
   setDisplayCase: (displayCase: DisplayCase) => void;
+  wordListPosition: WordListPosition;
+  setWordListPosition: (position: WordListPosition) => void;
 }
 
-export function DisplayControls({ displayCase, setDisplayCase }: DisplayControlsProps) {
-  function handleValueChange(newValue: string[]) {
+export function DisplayControls({
+  displayCase,
+  setDisplayCase,
+  wordListPosition,
+  setWordListPosition,
+}: DisplayControlsProps) {
+  function handleCaseChange(newValue: string[]) {
     if (newValue.length == 0) return;
 
     let newCase = newValue[0];
@@ -22,21 +29,60 @@ export function DisplayControls({ displayCase, setDisplayCase }: DisplayControls
     }
   }
 
+  function handlePositionChange(newPosition: string[]) {
+    if (newPosition.length == 0) return;
+
+    let position = newPosition[0];
+    switch (position) {
+      case "above":
+      case "below":
+      case "left":
+      case "right":
+        return setWordListPosition(position);
+      default:
+        throw new Error(`unexpected word list position: ${position}`);
+    }
+  }
+
   return (
-    <Field>
-      <FieldLabel>Display Case</FieldLabel>
-      <ToggleGroup
-        value={[displayCase]}
-        onValueChange={(value) => handleValueChange(value)}
-        variant="outline"
-      >
-        <ToggleGroupItem value="lower" aria-label="Lowercase">
-          abc
-        </ToggleGroupItem>
-        <ToggleGroupItem value="upper" aria-label="Uppercase">
-          ABC
-        </ToggleGroupItem>
-      </ToggleGroup>
-    </Field>
+    <FieldSet className="mb-4">
+      <FieldLegend>Display options</FieldLegend>
+      <Field>
+        <FieldLabel>Display case</FieldLabel>
+        <ToggleGroup
+          value={[displayCase]}
+          onValueChange={(value) => handleCaseChange(value)}
+          variant="outline"
+        >
+          <ToggleGroupItem value="lower" aria-label="Lowercase">
+            abc
+          </ToggleGroupItem>
+          <ToggleGroupItem value="upper" aria-label="Uppercase">
+            ABC
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </Field>
+      <Field>
+        <FieldLabel>Word list position</FieldLabel>
+        <ToggleGroup
+          value={[wordListPosition]}
+          onValueChange={(position) => handlePositionChange(position)}
+          variant="outline"
+        >
+          <ToggleGroupItem value="above" aria-label="Above grid">
+            Above
+          </ToggleGroupItem>
+          <ToggleGroupItem value="below" aria-label="Below grid">
+            Below
+          </ToggleGroupItem>
+          <ToggleGroupItem value="left" aria-label="Left of grid">
+            Left
+          </ToggleGroupItem>
+          <ToggleGroupItem value="right" aria-label="Right of grid">
+            Right
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </Field>
+    </FieldSet>
   );
 }
