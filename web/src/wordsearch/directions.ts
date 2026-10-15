@@ -1,3 +1,15 @@
+import {
+  MoveDown,
+  MoveDownLeft,
+  MoveDownRight,
+  MoveLeft,
+  MoveRight,
+  MoveUp,
+  MoveUpLeft,
+  MoveUpRight,
+  type LucideIcon,
+} from "lucide-react";
+
 export const directions = [
   "right",
   "left",
@@ -20,6 +32,17 @@ export const directionLabel: Record<Direction, string> = {
   "right-down": "Right Down",
   "left-up": "Left Up",
   "left-down": "Left Down",
+};
+
+export const directionIcon: Record<Direction, LucideIcon> = {
+  right: MoveRight,
+  left: MoveLeft,
+  up: MoveUp,
+  down: MoveDown,
+  "right-up": MoveUpRight,
+  "right-down": MoveDownRight,
+  "left-up": MoveUpLeft,
+  "left-down": MoveDownLeft,
 };
 
 export const DEFAULT_DIRECTIONS: Direction[] = ["right", "down"];
