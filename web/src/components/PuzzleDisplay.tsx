@@ -9,6 +9,8 @@ export interface PuzzleDisplayProps {
 }
 
 export function PuzzleDisplay({ puzzle, displayCase, wordListPosition }: PuzzleDisplayProps) {
+  const longList = puzzle.words.length > puzzle.height;
+
   return (
     <div className={`${styles.layout} font-puzzle`} data-position={wordListPosition}>
       <div
@@ -24,7 +26,11 @@ export function PuzzleDisplay({ puzzle, displayCase, wordListPosition }: PuzzleD
           </div>
         ))}
       </div>
-      <div className={`${styles.wordList} puzzle-words`}>
+      <div
+        className={`${styles.wordList} puzzle-words`}
+        data-position={wordListPosition}
+        data-length={longList}
+      >
         {puzzle.words.map((word) => (
           <div key={word}>{word}</div>
         ))}

@@ -2,6 +2,7 @@
   display: grid;
   gap: 1.5rem;
   justify-content: center;
+  justify-items: center;
 }
 
 .grid {
@@ -27,4 +28,20 @@
 .layout[data-position="right"] {
   grid-template-areas: "puzzle words";
   grid-template-columns: auto auto;
+}
+
+.wordList[data-position="above"],
+.wordList[data-position="below"] {
+  /* display: grid; */
+  /* column-gap: 1.5rem; */
+  /* grid-template-columns: auto auto auto auto; */
+  display: block;
+  column-count: 4;
+  column-gap: 1.5rem;
+}
+
+.wordList[data-position="right"][data-length="true"],
+.wordList[data-position="left"][data-length="true"] {
+  column-count: 2;
+  column-gap: 1.5rem;
 }
