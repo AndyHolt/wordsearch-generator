@@ -32,7 +32,7 @@ export function WordList({ words, setWords }: WordListProps) {
   }
 
   return (
-    <form action={submitWord} className="mb-4">
+    <form action={submitWord}>
       <FieldSet className="gap-y-2">
         <FieldLegend>Words</FieldLegend>
         <div>
@@ -44,7 +44,7 @@ export function WordList({ words, setWords }: WordListProps) {
                   value={word}
                   asHandle
                   render={
-                    <div className="flex gap-2 items-center rounded-md border shadow-sm p-2" />
+                    <div className="flex gap-2 items-center rounded-md border border-lemon-800 shadow-sm p-2 bg-background" />
                   }
                 >
                   <GripVertical className="size-4" />

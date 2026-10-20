@@ -7,25 +7,56 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --color-shadow-gray: oklch(0.2062 0.0304 302.18);
+  --color-muted-shadow: oklch(0.4666 0.0475 302.18);
+
+  --color-blue-slate: oklch(0.511 0.0324 232.06);
+
+  --color-powder-petal: oklch(0.937157 0.035253 49.2368);
+
+  --color-lemon-100: oklch(0.9869 0.0214 95.28);
+  --color-lemon-200: oklch(0.9739 0.0437 95.85);
+  --color-lemon-300: oklch(0.9597 0.0633 94.68);
+  --color-lemon-400: oklch(0.9382 0.104 96.09);
+  --color-lemon-500: oklch(0.9047 0.1504 94.92);
+  --color-lemon-600: oklch(0.8775 0.1745 92.55);
+  --color-lemon-700: oklch(0.7867 0.1608 90.97);
+  --color-lemon-800: oklch(0.6782 0.1386 90.72);
+  --color-lemon-900: oklch(0.3824 0.0782 91.94);
+
+  --color-muted-lemon: oklch(0.929 0.0214 95.28);
+
+  --color-mint-100: oklch(0.976 0.0132 159.92);
+  --color-mint-200: oklch(0.9511 0.028 158.69);
+  --color-mint-300: oklch(0.9041 0.0545 158.35);
+  --color-mint-400: oklch(0.8574 0.0823 157.25);
+  --color-mint-500: oklch(0.7902 0.123 155.23);
+  --color-mint-600: oklch(0.7489 0.1465 153.51);
+  --color-mint-700: oklch(0.6538 0.1455 152.54);
+  --color-mint-800: oklch(0.5196 0.113 152.78);
+  --color-mint-900: oklch(0.3264 0.0658 153.38);
+}
+
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --background: var(--color-lemon-100);
+  --foreground: var(--color-shadow-gray);
+  --card: var(--color-lemon-200);
+  --card-foreground: var(--color-shadow-gray);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --popover-foreground: var(--color-shadow-gray);
+  --primary: var(--color-lemon-600);
+  --primary-foreground: var(--color-shadow-gray);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted: var(--color-muted-lemon);
+  --muted-foreground: var(--color-muted-shadow);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: var(--color-lemon-800);
+  --input: var(--color-shadow-gray);
+  --ring: var(--color-lemon-700);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

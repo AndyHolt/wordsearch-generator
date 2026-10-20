@@ -14,6 +14,7 @@ import {
   type WordListPosition,
 } from "@/wordsearch/display";
 import { DisplayControls } from "@/components/DisplayControls";
+import { HighlightPanel, Panel } from "@/components/Panel";
 
 export function WordSearchGenerator() {
   const [words, setWords] = useState<string[]>([]);
@@ -34,21 +35,25 @@ export function WordSearchGenerator() {
   return (
     <>
       <section className="puzzle-controls screen-only px-4 max-w-md mx-auto">
-        <WordList words={words} setWords={setWords} />
-        <GridSizeControl
-          gridSize={gridSize}
-          updateGridSize={(newGridSize) => setGridSize(newGridSize)}
-        />
-        <DirectionsControl
-          selectedDirections={directions}
-          toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))}
-        />
-        <DisplayControls
-          displayCase={displayCase}
-          setDisplayCase={setDisplayCase}
-          wordListPosition={wordListPosition}
-          setWordListPosition={setWordListPosition}
-        />
+        <HighlightPanel>
+          <WordList words={words} setWords={setWords} />
+        </HighlightPanel>
+        <Panel>
+          <GridSizeControl
+            gridSize={gridSize}
+            updateGridSize={(newGridSize) => setGridSize(newGridSize)}
+          />
+          <DirectionsControl
+            selectedDirections={directions}
+            toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))}
+          />
+          <DisplayControls
+            displayCase={displayCase}
+            setDisplayCase={setDisplayCase}
+            wordListPosition={wordListPosition}
+            setWordListPosition={setWordListPosition}
+          />
+        </Panel>
         <div className="flex gap-x-2 justify-center">
           <Button
             disabled={!canGenerate}
