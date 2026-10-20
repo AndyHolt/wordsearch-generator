@@ -1,15 +1,23 @@
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef } from "react";
+import { cn } from "@/lib/utils";
 
-export interface PanelProps {
-  children: ReactNode;
-}
+export type PanelProps = ComponentPropsWithoutRef<"div">;
 
-export function Panel({ children }: PanelProps) {
-  return <div className="mb-4 py-4 px-6 rounded-lg border border-shadow-gray">{children}</div>;
-}
-
-export function HighlightPanel({ children }: PanelProps) {
+export function Panel({ children, className, ...props }: PanelProps) {
   return (
-    <div className="mb-4 py-4 px-6 rounded-lg border border-shadow-gray bg-card">{children}</div>
+    <div
+      className={cn("mb-4 py-4 px-6 rounded-lg border border-shadow-gray", className)}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function HighlightPanel({ children, className, ...props }: PanelProps) {
+  return (
+    <Panel className={cn("bg-card", className)} {...props}>
+      {children}
+    </Panel>
   );
 }
