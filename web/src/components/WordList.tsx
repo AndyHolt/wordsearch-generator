@@ -75,6 +75,7 @@ export function WordList({ words, setWords }: WordListProps) {
               onChange={(event) => setNewWord(event.target.value)}
               placeholder="Add word..."
               aria-invalid={isDuplicate}
+              className="bg-background"
             />
             <Button type="submit" disabled={isEmpty || isDuplicate}>
               Add word
