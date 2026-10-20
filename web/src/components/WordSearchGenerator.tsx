@@ -15,6 +15,7 @@ import {
 } from "@/wordsearch/display";
 import { DisplayControls } from "@/components/DisplayControls";
 import { HighlightPanel, Panel } from "@/components/Panel";
+import { randomSeed } from "@/wordsearch/seed";
 
 export function WordSearchGenerator() {
   const [words, setWords] = useState<string[]>([]);
@@ -31,6 +32,20 @@ export function WordSearchGenerator() {
     isValidDimension(gridSize.width) &&
     isValidDimension(gridSize.height) &&
     directions.length > 0;
+
+  const generateButtonText = puzzle ? "Regenerate" : "Generate";
+
+  function generatePuzzle() {
+    setPuzzle(
+      generateWordsearch({
+        words,
+        directions,
+        width: gridSize.width,
+        height: gridSize.height,
+        seed: randomSeed(),
+      }),
+    );
+  }
 
   return (
     <>
@@ -59,21 +74,8 @@ export function WordSearchGenerator() {
               />
             </Panel>
             <div className="w-md flex gap-x-2 justify-center mt-4">
-              <Button
-                disabled={!canGenerate}
-                onClick={() =>
-                  setPuzzle(
-                    generateWordsearch({
-                      words,
-                      directions,
-                      width: gridSize.width,
-                      height: gridSize.height,
-                      seed: "42",
-                    }),
-                  )
-                }
-              >
-                Generate
+              <Button disabled={!canGenerate} onClick={() => generatePuzzle()}>
+                {generateButtonText}
               </Button>
               <Button disabled={!puzzle} onClick={() => window.print()}>
                 Print
