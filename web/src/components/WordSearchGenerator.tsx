@@ -34,46 +34,52 @@ export function WordSearchGenerator() {
 
   return (
     <>
-      <section className="puzzle-controls screen-only px-4 max-w-md mx-auto">
-        <HighlightPanel>
-          <WordList words={words} setWords={setWords} />
-        </HighlightPanel>
-        <Panel>
-          <GridSizeControl
-            gridSize={gridSize}
-            updateGridSize={(newGridSize) => setGridSize(newGridSize)}
-          />
-          <DirectionsControl
-            selectedDirections={directions}
-            toggleDirection={(direction) => setDirections(toggleDirection(directions, direction))}
-          />
-          <DisplayControls
-            displayCase={displayCase}
-            setDisplayCase={setDisplayCase}
-            wordListPosition={wordListPosition}
-            setWordListPosition={setWordListPosition}
-          />
-        </Panel>
-        <div className="flex gap-x-2 justify-center">
-          <Button
-            disabled={!canGenerate}
-            onClick={() =>
-              setPuzzle(
-                generateWordsearch({
-                  words,
-                  directions,
-                  width: gridSize.width,
-                  height: gridSize.height,
-                  seed: "42",
-                }),
-              )
-            }
-          >
-            Generate
-          </Button>
-          <Button disabled={!puzzle} onClick={() => window.print()}>
-            Print
-          </Button>
+      <section className="puzzle-controls screen-only px-4 mb-4">
+        <div className="flex flex-col lg:flex-row items-center lg:justify-center lg:items-start gap-x-8 gap-y-6">
+          <HighlightPanel className="w-md">
+            <WordList words={words} setWords={setWords} />
+          </HighlightPanel>
+          <div>
+            <Panel className="w-md">
+              <GridSizeControl
+                gridSize={gridSize}
+                updateGridSize={(newGridSize) => setGridSize(newGridSize)}
+              />
+              <DirectionsControl
+                selectedDirections={directions}
+                toggleDirection={(direction) =>
+                  setDirections(toggleDirection(directions, direction))
+                }
+              />
+              <DisplayControls
+                displayCase={displayCase}
+                setDisplayCase={setDisplayCase}
+                wordListPosition={wordListPosition}
+                setWordListPosition={setWordListPosition}
+              />
+            </Panel>
+            <div className="w-md flex gap-x-2 justify-center mt-4">
+              <Button
+                disabled={!canGenerate}
+                onClick={() =>
+                  setPuzzle(
+                    generateWordsearch({
+                      words,
+                      directions,
+                      width: gridSize.width,
+                      height: gridSize.height,
+                      seed: "42",
+                    }),
+                  )
+                }
+              >
+                Generate
+              </Button>
+              <Button disabled={!puzzle} onClick={() => window.print()}>
+                Print
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
       {puzzle && (

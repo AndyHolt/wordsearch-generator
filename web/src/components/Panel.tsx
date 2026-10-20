@@ -5,10 +5,7 @@ export type PanelProps = ComponentPropsWithoutRef<"div">;
 
 export function Panel({ children, className, ...props }: PanelProps) {
   return (
-    <div
-      className={cn("mb-4 py-4 px-6 rounded-lg border border-shadow-gray", className)}
-      {...props}
-    >
+    <div className={cn("py-4 px-6 rounded-lg border border-shadow-gray", className)} {...props}>
       {children}
     </div>
   );
