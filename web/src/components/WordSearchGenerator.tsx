@@ -26,6 +26,7 @@ export function WordSearchGenerator() {
   const [wordListPosition, setWordListPosition] = useState<WordListPosition>(
     DEFAULT_WORD_LIST_POSITION,
   );
+  const [showAnswers, setShowAnswers] = useState<boolean>(false);
 
   const canGenerate =
     words.length > 0 &&
@@ -71,6 +72,8 @@ export function WordSearchGenerator() {
                 setDisplayCase={setDisplayCase}
                 wordListPosition={wordListPosition}
                 setWordListPosition={setWordListPosition}
+                showAnswers={showAnswers}
+                setShowAnswers={setShowAnswers}
               />
             </Panel>
             <div className="w-md flex gap-x-2 justify-center mt-4">
@@ -90,6 +93,7 @@ export function WordSearchGenerator() {
             puzzle={puzzle}
             displayCase={displayCase}
             wordListPosition={wordListPosition}
+            showAnswers={showAnswers}
           />
         </section>
       )}

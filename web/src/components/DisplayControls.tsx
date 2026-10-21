@@ -1,12 +1,16 @@
 import type { DisplayCase, WordListPosition } from "@/wordsearch/display";
 import { Field, FieldLabel, FieldLegend, FieldSet } from "@/components//ui/field";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 export interface DisplayControlsProps {
   displayCase: DisplayCase;
   setDisplayCase: (displayCase: DisplayCase) => void;
   wordListPosition: WordListPosition;
   setWordListPosition: (position: WordListPosition) => void;
+  showAnswers: boolean;
+  setShowAnswers: (show: boolean) => void;
 }
 
 export function DisplayControls({
@@ -14,6 +18,8 @@ export function DisplayControls({
   setDisplayCase,
   wordListPosition,
   setWordListPosition,
+  showAnswers,
+  setShowAnswers,
 }: DisplayControlsProps) {
   function handleCaseChange(newValue: string[]) {
     if (newValue.length == 0) return;
@@ -83,6 +89,14 @@ export function DisplayControls({
           </ToggleGroupItem>
         </ToggleGroup>
       </Field>
+      <div className="flex items-center space-x-2">
+        <Switch
+          checked={showAnswers}
+          onCheckedChange={(value) => setShowAnswers(value)}
+          id="show-answers"
+        />
+        <Label htmlFor="show-answers">Show answers</Label>
+      </div>
     </FieldSet>
   );
 }

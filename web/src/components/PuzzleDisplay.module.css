@@ -1,3 +1,5 @@
+@reference "@/index.css";
+
 .layout {
   display: grid;
   gap: 1.5rem;
@@ -44,4 +46,8 @@
 .wordList[data-position="left"][data-length="true"] {
   column-count: 2;
   column-gap: 1.5rem;
+}
+
+.cell[data-cell-kind="word"][data-show-answers="true"] {
+  @apply font-bold bg-muted text-lemon-800;
 }

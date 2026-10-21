@@ -1,14 +1,21 @@
 import { formatDisplayCase, type DisplayCase, type WordListPosition } from "@/wordsearch/display";
 import type { Puzzle } from "@/wordsearch/wordsearch";
 import styles from "./PuzzleDisplay.module.css";
+import { cn } from "@/lib/utils";
 
 export interface PuzzleDisplayProps {
   puzzle: Puzzle;
   displayCase: DisplayCase;
   wordListPosition: WordListPosition;
+  showAnswers: boolean;
 }
 
-export function PuzzleDisplay({ puzzle, displayCase, wordListPosition }: PuzzleDisplayProps) {
+export function PuzzleDisplay({
+  puzzle,
+  displayCase,
+  wordListPosition,
+  showAnswers,
+}: PuzzleDisplayProps) {
   const longList = puzzle.words.length > puzzle.height;
 
   return (
@@ -21,7 +28,12 @@ export function PuzzleDisplay({ puzzle, displayCase, wordListPosition }: PuzzleD
         }}
       >
         {puzzle.cells.map((cell, idx) => (
-          <div key={idx} className="grid place-items-center leading-none">
+          <div
+            key={idx}
+            className={cn(styles.cell, "grid place-items-center leading-none")}
+            data-cell-kind={cell.kind}
+            data-show-answers={showAnswers}
+          >
             {formatDisplayCase(cell.letter, displayCase)}
           </div>
         ))}
