@@ -13,8 +13,6 @@
 
   --color-blue-slate: oklch(0.511 0.0324 232.06);
 
-  --color-powder-petal: oklch(0.937157 0.035253 49.2368);
-
   --color-lemon-100: oklch(0.9869 0.0214 95.28);
   --color-lemon-200: oklch(0.9739 0.0437 95.85);
   --color-lemon-300: oklch(0.9597 0.0633 94.68);
@@ -36,6 +34,16 @@
   --color-mint-700: oklch(0.6538 0.1455 152.54);
   --color-mint-800: oklch(0.5196 0.113 152.78);
   --color-mint-900: oklch(0.3264 0.0658 153.38);
+
+  --color-blaze-100: oklch(0.9675 0.0172 44.81);
+  --color-blaze-200: oklch(0.937157 0.035253 49.2368);
+  --color-blaze-300: oklch(0.8711 0.0738 44.82);
+  --color-blaze-400: oklch(0.8111 0.1131 43.45);
+  --color-blaze-500: oklch(0.7326 0.1718 42.4);
+  --color-blaze-600: oklch(0.675 0.2176 38.03);
+  --color-blaze-700: oklch(0.6059 0.2023 37.1);
+  --color-blaze-800: oklch(0.481129 0.157375 38.0365);
+  --color-blaze-900: oklch(0.3929 0.1252 39.27);
 }
 
 :root {

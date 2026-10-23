@@ -16,12 +16,14 @@ import {
 import { DisplayControls } from "@/components/DisplayControls";
 import { HighlightPanel, Panel } from "@/components/Panel";
 import { randomSeed } from "@/wordsearch/seed";
+import { PuzzleError } from "./PuzzleError";
 
 export function WordSearchGenerator() {
   const [words, setWords] = useState<string[]>([]);
   const [gridSize, setGridSize] = useState<GridSize>(DEFAULT_GRID_SIZE);
   const [directions, setDirections] = useState<Direction[]>(DEFAULT_DIRECTIONS);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
+  const [puzzleError, setPuzzleError] = useState<string | null>(null);
   const [displayCase, setDisplayCase] = useState<DisplayCase>(DEFAULT_DISPLAY_CASE);
   const [wordListPosition, setWordListPosition] = useState<WordListPosition>(
     DEFAULT_WORD_LIST_POSITION,
@@ -37,15 +39,23 @@ export function WordSearchGenerator() {
   const generateButtonText = puzzle ? "Regenerate" : "Generate";
 
   function generatePuzzle() {
-    setPuzzle(
-      generateWordsearch({
-        words,
-        directions,
-        width: gridSize.width,
-        height: gridSize.height,
-        seed: randomSeed(),
-      }),
-    );
+    try {
+      setPuzzle(
+        generateWordsearch({
+          words,
+          directions,
+          width: gridSize.width,
+          height: gridSize.height,
+          seed: randomSeed(),
+        }),
+      );
+      setPuzzleError(null);
+    } catch (err) {
+      console.error(`${err}`);
+
+      setPuzzle(null);
+      setPuzzleError(String(err));
+    }
   }
 
   return (
@@ -95,6 +105,11 @@ export function WordSearchGenerator() {
             wordListPosition={wordListPosition}
             showAnswers={showAnswers}
           />
+        </section>
+      )}
+      {puzzleError && (
+        <section className="px-4 my-8 flex justify-center">
+          <PuzzleError error={puzzleError} className="w-md" />
         </section>
       )}
     </>
