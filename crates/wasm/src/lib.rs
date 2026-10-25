@@ -2,7 +2,10 @@ use core::fmt;
 use serde::{Deserialize, Serialize};
 use std::num::ParseIntError;
 use wasm_bindgen::prelude::*;
-use wordsearch_core::{Cell, CellKind, Direction, MAX_GRID_DIMENSION, Wordsearch};
+use wordsearch_core::{
+    Cell, CellKind, Direction, MAX_GRID_DIMENSION, Wordsearch, grid::GridSizeError,
+    wordsearch::GenerateError,
+};
 
 #[derive(Deserialize)]
 struct Request {
@@ -33,30 +36,32 @@ pub fn generate(request: JsValue) -> Result<JsValue, JsValue> {
     let request: Request = serde_wasm_bindgen::from_value(request)?;
 
     let width = checked_dimension(request.width).map_err(|error| {
-        js_error(InputError::Dimension {
+        ApiError::from(InputError::Dimension {
             field: "width",
             value: request.width,
             source: error,
         })
+        .to_js_value()
     })?;
     let height = checked_dimension(request.height).map_err(|error| {
-        js_error(InputError::Dimension {
+        ApiError::from(InputError::Dimension {
             field: "height",
             value: request.height,
             source: error,
         })
+        .to_js_value()
     })?;
 
     let seed: u64 = request
         .seed
         .parse()
-        .map_err(|error| js_error(InputError::Seed { source: error }))?;
+        .map_err(|error| ApiError::from(InputError::Seed { source: error }).to_js_value())?;
 
     let directions = checked_directions(request.directions)
-        .map_err(|error| js_error(InputError::Direction { source: error }))?;
+        .map_err(|error| ApiError::from(InputError::Direction { source: error }).to_js_value())?;
 
-    let wordsearch =
-        Wordsearch::new(request.words, directions, width, height, seed).map_err(js_error)?;
+    let wordsearch = Wordsearch::new(request.words, directions, width, height, seed)
+        .map_err(|error| ApiError::from(error).to_js_value())?;
 
     let cells: Vec<CellOutput> = wordsearch.cells().map(parse_cell).collect();
 
@@ -71,8 +76,76 @@ pub fn generate(request: JsValue) -> Result<JsValue, JsValue> {
     Ok(serde_wasm_bindgen::to_value(&puzzle)?)
 }
 
-fn js_error(error: impl std::fmt::Display) -> JsValue {
-    js_sys::Error::new(&error.to_string()).into()
+#[derive(Serialize)]
+#[serde(tag = "code", rename_all = "snake_case")]
+enum ApiError {
+    InvalidInput {
+        field: &'static str,
+        reason: &'static str,
+    },
+    GridSizeZero,
+    GridSizeLimitExceeded,
+    NoSolution,
+    NoWords,
+    NoDirections,
+    WordTooLong {
+        word: String,
+    },
+    WordContainsNoUsableCharacters {
+        word: String,
+    },
+    DuplicateWord {
+        word: String,
+    },
+}
+
+impl From<InputError> for ApiError {
+    fn from(error: InputError) -> Self {
+        match error {
+            InputError::Dimension { field, source, .. } => ApiError::InvalidInput {
+                field,
+                reason: match source {
+                    DimensionError::NotFinite => "not_finite",
+                    DimensionError::NotWhole => "not_whole",
+                    DimensionError::OutOfRange => "out_of_range",
+                },
+            },
+            InputError::Seed { .. } => ApiError::InvalidInput {
+                field: "seed",
+                reason: "invalid_integer",
+            },
+            InputError::Direction { .. } => ApiError::InvalidInput {
+                field: "directions",
+                reason: "unknown_direction",
+            },
+        }
+    }
+}
+
+impl From<GenerateError> for ApiError {
+    fn from(error: GenerateError) -> Self {
+        match error {
+            GenerateError::InvalidGridSize(grid_size_error) => match grid_size_error {
+                GridSizeError::ZeroDimension { .. } => ApiError::GridSizeZero,
+                GridSizeError::DimensionTooLarge { .. } => ApiError::GridSizeLimitExceeded,
+            },
+            GenerateError::CouldNotFitWords(..) => ApiError::NoSolution,
+            GenerateError::NoWords => ApiError::NoWords,
+            GenerateError::NoDirections => ApiError::NoDirections,
+            GenerateError::WordTooLong { word } => ApiError::WordTooLong { word },
+            GenerateError::WordContainsNoUsableCharacters { word } => {
+                ApiError::WordContainsNoUsableCharacters { word }
+            }
+            GenerateError::DuplicateWord { word } => ApiError::DuplicateWord { word },
+        }
+    }
+}
+
+impl ApiError {
+    fn to_js_value(&self) -> JsValue {
+        serde_wasm_bindgen::to_value(self)
+            .unwrap_or_else(|_| js_sys::Error::new("could not serialise error").into())
+    }
 }
 
 #[derive(Debug, PartialEq)]

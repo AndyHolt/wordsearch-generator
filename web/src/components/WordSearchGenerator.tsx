@@ -17,13 +17,14 @@ import { DisplayControls } from "@/components/DisplayControls";
 import { HighlightPanel, Panel } from "@/components/Panel";
 import { randomSeed } from "@/wordsearch/seed";
 import { PuzzleError } from "./PuzzleError";
+import { convertError, type ApiError } from "@/wordsearch/errors";
 
 export function WordSearchGenerator() {
   const [words, setWords] = useState<string[]>([]);
   const [gridSize, setGridSize] = useState<GridSize>(DEFAULT_GRID_SIZE);
   const [directions, setDirections] = useState<Direction[]>(DEFAULT_DIRECTIONS);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
-  const [puzzleError, setPuzzleError] = useState<string | null>(null);
+  const [puzzleError, setPuzzleError] = useState<ApiError | null>(null);
   const [displayCase, setDisplayCase] = useState<DisplayCase>(DEFAULT_DISPLAY_CASE);
   const [wordListPosition, setWordListPosition] = useState<WordListPosition>(
     DEFAULT_WORD_LIST_POSITION,
@@ -51,10 +52,9 @@ export function WordSearchGenerator() {
       );
       setPuzzleError(null);
     } catch (err) {
-      console.error(`${err}`);
-
+      console.error(err);
       setPuzzle(null);
-      setPuzzleError(String(err));
+      setPuzzleError(convertError(err));
     }
   }
 
