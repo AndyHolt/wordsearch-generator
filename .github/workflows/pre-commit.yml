@@ -11,15 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install prek
+      - name: Install prek and wasm-pack
         uses: taiki-e/install-action@v2
         with:
-          tool: prek
+          tool: prek,wasm-pack
 
       - name: Install rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -36,6 +37,9 @@ jobs:
       - name: Install web dependencies
         working-directory: web
         run: pnpm install --frozen-lockfile
+
+      - name: Generate web WASM package
+        run: make build-wasm
 
       - name: Run prek
         run: prek run --all-files --skip no-commit-to-branch
