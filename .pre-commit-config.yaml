@@ -12,8 +12,8 @@ repos:
       - id: pretty-format-json
         exclude: '^web/'
         args: [--autofix, --indent, "2", --no-sort-keys]
-      # - id: no-commit-to-branch
-      #   args: [--branch, main]
+      - id: no-commit-to-branch
+        args: [--branch, main]
       - id: detect-private-key
 
   # Security
