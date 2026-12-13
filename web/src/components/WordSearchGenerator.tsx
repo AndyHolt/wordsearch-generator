@@ -60,7 +60,7 @@ export function WordSearchGenerator() {
 
   return (
     <>
-      <section className="puzzle-controls screen-only px-4 mb-4">
+      <section className="puzzle-controls screen-only px-4 mb-4 min-w-[300px]">
         <div className="flex flex-col lg:flex-row items-center lg:justify-center lg:items-start gap-x-8 gap-y-6">
           <div className="w-full max-w-md">
             <HighlightPanel>
