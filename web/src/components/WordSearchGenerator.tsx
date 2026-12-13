@@ -60,13 +60,15 @@ export function WordSearchGenerator() {
 
   return (
     <>
-      <section className="puzzle-controls screen-only px-4 mb-4">
+      <section className="puzzle-controls screen-only px-4 mb-4 min-w-[300px]">
         <div className="flex flex-col lg:flex-row items-center lg:justify-center lg:items-start gap-x-8 gap-y-6">
-          <HighlightPanel className="w-md">
-            <WordList words={words} setWords={setWords} />
-          </HighlightPanel>
-          <div>
-            <Panel className="w-md">
+          <div className="w-full max-w-md">
+            <HighlightPanel>
+              <WordList words={words} setWords={setWords} />
+            </HighlightPanel>
+          </div>
+          <div className="w-full max-w-md">
+            <Panel>
               <GridSizeControl
                 gridSize={gridSize}
                 updateGridSize={(newGridSize) => setGridSize(newGridSize)}
@@ -86,7 +88,7 @@ export function WordSearchGenerator() {
                 setShowAnswers={setShowAnswers}
               />
             </Panel>
-            <div className="w-md flex gap-x-2 justify-center mt-4">
+            <div className="flex gap-x-2 justify-center mt-4">
               <Button disabled={!canGenerate} onClick={() => generatePuzzle()}>
                 {generateButtonText}
               </Button>

@@ -48,7 +48,7 @@ export function WordList({ words, setWords }: WordListProps) {
                   }
                 >
                   <GripVertical className="size-4" />
-                  <span className="flex-1">{word}</span>
+                  <span className="flex-1 wrap-anywhere">{word}</span>
                   <Button
                     variant="ghost"
                     size="icon"
